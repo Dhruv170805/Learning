@@ -14,6 +14,8 @@
 - [x] iPhone PWA support (`manifest.webmanifest`, `sw.js`, Apple touch icons, mobile bottom tab bar, 16px anti-zoom inputs)
 
 ## Next / Pending
+- [ ] **Enable Google OAuth Sign-In (Free):** Create a free Google Cloud OAuth 2.0 Client ID (Web app), add `https://<project-ref>.supabase.co/auth/v1/callback` as redirect URI, enable Google in Supabase → Authentication → Sign In / Providers, then re-add the **Continue with Google** button in `src/app/login/page.tsx`
+- [ ] **Verify Supabase RLS:** Run the idempotent `alter table ... enable row level security` + owner-only policies script in Supabase SQL Editor (`supabase/schema.sql`)
 - [ ] **Deploy to Vercel:** Run `npx vercel login` and `npx vercel --prod` inside `apps/learning`
 - [ ] **Install on iPhone:** Open the deployed Vercel URL in Safari → Share → **Add to Home Screen**
 - [ ] **Optional AI Rewrite Key:** Add `GEMINI_API_KEY` in `.env.local` / Vercel env vars for in-app naturalness rewrites in the Writing studio
