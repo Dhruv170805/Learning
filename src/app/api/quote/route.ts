@@ -1,8 +1,12 @@
-import { jsonOk, jsonServerError } from '@/lib/http';
+import { jsonOk, jsonServerError, jsonUnauthorized } from '@/lib/http';
+import { requireAuthenticatedUser } from '@/lib/supabase/server';
 import { getDailyQuote } from '@/services/quote.service';
 
 export async function GET() {
   try {
+    const { user } = await requireAuthenticatedUser();
+    if (!user) return jsonUnauthorized();
+
     const quote = await getDailyQuote();
     return jsonOk(quote);
   } catch (err) {

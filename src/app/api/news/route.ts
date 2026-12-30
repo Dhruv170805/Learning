@@ -1,6 +1,7 @@
 import { z } from 'zod';
-import { jsonOk, jsonServerError, jsonValidationError } from '@/lib/http';
+import { jsonOk, jsonServerError, jsonUnauthorized, jsonValidationError } from '@/lib/http';
 import { LanguageSchema } from '@/lib/schemas';
+import { requireAuthenticatedUser } from '@/lib/supabase/server';
 import { fetchLiveNews } from '@/services/news.service';
 
 const QuerySchema = z.object({
@@ -25,6 +26,9 @@ const QuerySchema = z.object({
 
 export async function GET(request: Request) {
   try {
+    const { user } = await requireAuthenticatedUser();
+    if (!user) return jsonUnauthorized();
+
     const { searchParams } = new URL(request.url);
     const parsed = QuerySchema.safeParse({
       lang: searchParams.get('lang') ?? 'en',

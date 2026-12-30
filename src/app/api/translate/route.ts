@@ -1,6 +1,7 @@
 import { z } from 'zod';
-import { jsonOk, jsonServerError, jsonValidationError } from '@/lib/http';
+import { jsonOk, jsonServerError, jsonUnauthorized, jsonValidationError } from '@/lib/http';
 import { LanguageSchema } from '@/lib/schemas';
+import { requireAuthenticatedUser } from '@/lib/supabase/server';
 import { translateTrilingual } from '@/services/translate.service';
 
 const TranslateSchema = z.object({
@@ -10,6 +11,9 @@ const TranslateSchema = z.object({
 
 export async function POST(request: Request) {
   try {
+    const { user } = await requireAuthenticatedUser();
+    if (!user) return jsonUnauthorized();
+
     const parsed = TranslateSchema.safeParse(await request.json());
     if (!parsed.success) return jsonValidationError(parsed.error);
 
