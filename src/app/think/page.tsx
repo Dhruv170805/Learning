@@ -134,7 +134,7 @@ export default function ThinkTrainerPage() {
           <button
             type="button"
             onClick={() => setShowAdd((v) => !v)}
-            className="inline-flex min-h-[38px] items-center gap-1.5 rounded-xl bg-[var(--text-primary)] px-3.5 py-1.5 text-xs font-medium text-[var(--bg-canvas)]"
+            className="inline-flex min-h-[40px] shrink-0 items-center gap-1.5 rounded-xl bg-[var(--accent-primary)] px-4 py-2 text-xs font-medium text-[var(--accent-contrast)] shadow-[var(--shadow-cta)]"
           >
             <Plus className="h-3.5 w-3.5" />
             <span>New</span>
@@ -197,7 +197,7 @@ export default function ThinkTrainerPage() {
             <button type="button" onClick={() => setShowAdd(false)} className="text-xs text-[var(--text-secondary)]">
               Cancel
             </button>
-            <button type="submit" className="rounded-xl bg-[var(--text-primary)] px-4 py-2 text-xs font-medium text-[var(--bg-canvas)]">
+            <button type="submit" className="min-h-[40px] rounded-xl bg-[var(--accent-primary)] px-4 py-2 text-xs font-medium text-[var(--accent-contrast)] shadow-[var(--shadow-cta)]">
               Save
             </button>
           </div>
@@ -229,7 +229,7 @@ export default function ThinkTrainerPage() {
                     <button
                       type="button"
                       onClick={() => setRevealed(true)}
-                      className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl bg-[var(--text-primary)] px-4 py-2 text-xs font-medium text-[var(--bg-canvas)]"
+                      className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl bg-[var(--accent-primary)] px-4 py-2 text-xs font-medium text-[var(--accent-contrast)] shadow-[var(--shadow-cta)]"
                     >
                       <Eye className="h-4 w-4" />
                       <span>Reveal</span>

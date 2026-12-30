@@ -318,10 +318,10 @@ export default function SpeakLabPage() {
                       key={n}
                       type="button"
                       onClick={() => m.set(n)}
-                      className={`h-8 w-8 rounded-lg text-xs font-medium ${
+                      className={`h-8 w-8 rounded-lg border text-xs font-medium transition-colors ${
                         m.value >= n
-                          ? 'bg-[var(--text-primary)] text-[var(--bg-canvas)]'
-                          : 'bg-[var(--bg-elevated)] text-[var(--text-secondary)]'
+                          ? 'border-[var(--accent-primary)]/40 bg-[var(--accent-primary-soft)] text-[var(--accent-primary)]'
+                          : 'border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-[var(--text-secondary)]'
                       }`}
                     >
                       {n}
@@ -343,7 +343,7 @@ export default function SpeakLabPage() {
               <button
                 type="button"
                 onClick={saveSession}
-                className="min-h-[42px] rounded-xl bg-[var(--text-primary)] px-5 py-2 text-sm font-medium text-[var(--bg-canvas)]"
+                className="min-h-[42px] rounded-xl bg-[var(--accent-primary)] px-5 py-2 text-sm font-medium text-[var(--accent-contrast)] shadow-[var(--shadow-cta)]"
               >
                 Save Session
               </button>

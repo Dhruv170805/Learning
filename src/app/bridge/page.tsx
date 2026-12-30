@@ -116,14 +116,28 @@ export default function TrilingualBridgePage() {
         </div>
         <button
           type="button"
+          role="switch"
+          aria-checked={liveTranslate}
           onClick={() => setLiveTranslate((v) => !v)}
-          className={`self-start rounded-xl border px-3.5 py-2 text-xs font-medium transition-colors ${
+          className={`inline-flex min-h-[40px] self-start items-center gap-2.5 rounded-xl border px-3.5 py-2 text-xs font-medium transition-colors ${
             liveTranslate
-              ? 'border-[var(--accent-primary)]/30 bg-[var(--accent-primary-soft)] text-[var(--accent-primary)]'
+              ? 'border-[var(--accent-primary)]/40 bg-[var(--accent-primary-soft)] text-[var(--accent-primary)]'
               : 'border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-secondary)]'
           }`}
         >
-          {liveTranslate ? 'Real-Time Translate: On' : 'Real-Time Translate: Off'}
+          <span
+            aria-hidden="true"
+            className={`relative inline-flex h-4 w-7 shrink-0 items-center rounded-full transition-colors ${
+              liveTranslate ? 'bg-[var(--accent-primary)]' : 'bg-[var(--border-subtle)]'
+            }`}
+          >
+            <span
+              className={`h-3 w-3 rounded-full bg-[var(--bg-canvas)] shadow-sm transition-transform ${
+                liveTranslate ? 'translate-x-3.5' : 'translate-x-0.5'
+              }`}
+            />
+          </span>
+          <span>{liveTranslate ? 'Real-Time Translate: On' : 'Real-Time Translate: Off'}</span>
         </button>
       </section>
 

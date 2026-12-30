@@ -353,7 +353,7 @@ function ShellInner({ children }: { children: React.ReactNode }) {
                 <Link
                   href="/speak"
                   onClick={() => setDueBanner(null)}
-                  className="rounded-lg bg-[var(--text-primary)] px-3 py-1.5 text-xs font-medium text-[var(--bg-canvas)]"
+                  className="rounded-lg bg-[var(--accent-primary)] px-3 py-1.5 text-xs font-medium text-[var(--accent-contrast)]"
                 >
                   Open
                 </Link>

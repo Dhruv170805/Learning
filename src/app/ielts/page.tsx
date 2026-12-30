@@ -375,7 +375,7 @@ export default function IeltsStudioPage() {
                   }}
                   className={`min-h-[36px] rounded-xl px-3.5 py-1.5 text-xs font-medium ${
                     part === p
-                      ? 'bg-[var(--text-primary)] text-[var(--bg-canvas)]'
+                      ? 'bg-[var(--accent-primary)] text-[var(--accent-contrast)]'
                       : 'border border-[var(--border-subtle)] text-[var(--text-secondary)]'
                   }`}
                 >
@@ -483,10 +483,10 @@ export default function IeltsStudioPage() {
                       key={n}
                       type="button"
                       onClick={() => m.set(n)}
-                      className={`h-8 flex-1 rounded-lg text-xs font-semibold ${
+                      className={`h-8 flex-1 rounded-lg border text-xs font-semibold transition-colors ${
                         m.value >= n
-                          ? 'bg-[var(--accent-primary)] text-[var(--accent-contrast)]'
-                          : 'bg-[var(--bg-surface)] text-[var(--text-secondary)]'
+                          ? 'border-[var(--accent-primary)]/40 bg-[var(--accent-primary-soft)] text-[var(--accent-primary)]'
+                          : 'border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-secondary)]'
                       }`}
                     >
                       {n}
@@ -512,7 +512,7 @@ export default function IeltsStudioPage() {
               type="button"
               onClick={saveSpeaking}
               disabled={savingSpeak}
-              className="min-h-[42px] rounded-xl bg-[var(--text-primary)] px-5 py-2 text-sm font-medium text-[var(--bg-canvas)] disabled:opacity-60"
+              className="min-h-[42px] rounded-xl bg-[var(--accent-primary)] px-5 py-2 text-sm font-medium text-[var(--accent-contrast)] shadow-[var(--shadow-cta)] disabled:opacity-60"
             >
               {savingSpeak ? 'Saving...' : 'Save Session'}
             </button>
@@ -533,7 +533,7 @@ export default function IeltsStudioPage() {
                   }}
                   className={`min-h-[36px] rounded-xl px-3 py-1.5 text-xs font-medium ${
                     writingIdx === idx
-                      ? 'bg-[var(--text-primary)] text-[var(--bg-canvas)]'
+                      ? 'bg-[var(--accent-primary)] text-[var(--accent-contrast)]'
                       : 'border border-[var(--border-subtle)] text-[var(--text-secondary)]'
                   }`}
                 >

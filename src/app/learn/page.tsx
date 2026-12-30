@@ -234,7 +234,7 @@ export default function LearnCurriculumPage() {
           </div>
           <button
             type="submit"
-            className="min-h-[42px] rounded-xl bg-[var(--text-primary)] px-4 py-2 text-xs font-medium text-[var(--bg-canvas)]"
+            className="min-h-[42px] shrink-0 whitespace-nowrap rounded-xl bg-[var(--accent-primary)] px-4 py-2 text-xs font-medium text-[var(--accent-contrast)] shadow-[var(--shadow-cta)]"
           >
             Look Up
           </button>
@@ -250,9 +250,9 @@ export default function LearnCurriculumPage() {
                   handleStop();
                   setLevel(lvl);
                 }}
-                className={`min-h-[38px] rounded-xl px-3.5 py-1.5 text-xs font-medium transition-colors ${
+                className={`min-h-[38px] shrink-0 whitespace-nowrap rounded-xl px-3.5 py-1.5 text-xs font-medium transition-colors ${
                   level === lvl
-                    ? 'bg-[var(--text-primary)] text-[var(--bg-canvas)]'
+                    ? 'bg-[var(--accent-primary)] text-[var(--accent-contrast)]'
                     : 'border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-secondary)] backdrop-blur-md'
                 }`}
               >

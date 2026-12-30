@@ -219,7 +219,7 @@ export default function WriteStudioPage() {
               value={draft[f.key]}
               onChange={(e) => updateDraftField(f.key, e.target.value)}
               placeholder={`Write in ${LANGUAGES[lang].name}...`}
-              className="w-full border-b border-[var(--border-subtle)] bg-transparent py-2 text-sm focus:border-[var(--text-primary)] focus:outline-none"
+              className="w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)]/60 px-3.5 py-2.5 text-sm transition-colors focus:border-[var(--accent-primary)] focus:outline-none focus:ring-2 focus:ring-[var(--accent-primary)]/20"
             />
           </label>
         ))}
@@ -257,7 +257,7 @@ export default function WriteStudioPage() {
 
           <button
             type="submit"
-            className="min-h-[42px] rounded-xl bg-[var(--text-primary)] px-5 py-2 text-sm font-medium text-[var(--bg-canvas)]"
+            className="min-h-[42px] rounded-xl bg-[var(--accent-primary)] px-5 py-2 text-sm font-medium text-[var(--accent-contrast)] shadow-[var(--shadow-cta)]"
           >
             Save Entry
           </button>

@@ -79,7 +79,7 @@ export function IeltsQuizPanel({ mode, tests }: IeltsQuizPanelProps) {
               onClick={() => handleSelectTest(idx)}
               className={`min-h-[36px] rounded-xl px-3.5 py-1.5 text-xs font-medium ${
                 testIdx === idx
-                  ? 'bg-[var(--text-primary)] text-[var(--bg-canvas)]'
+                  ? 'bg-[var(--accent-primary)] text-[var(--accent-contrast)]'
                   : 'border border-[var(--border-subtle)] text-[var(--text-secondary)]'
               }`}
             >
