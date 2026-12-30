@@ -13,6 +13,7 @@ export interface UiDictionary {
     write: string;
     bridge: string;
     awards: string;
+    ielts: string;
   };
   home: {
     headline: string;
@@ -62,6 +63,7 @@ export const UI_COPY: Record<Language, UiDictionary> = {
       write: 'Write',
       bridge: 'Bridge',
       awards: 'Awards',
+      ielts: 'IELTS',
     },
     home: {
       headline: 'Speak clearly. Think directly.',
@@ -109,6 +111,7 @@ export const UI_COPY: Record<Language, UiDictionary> = {
       write: 'Écrire',
       bridge: 'Pont',
       awards: 'Prix',
+      ielts: 'IELTS',
     },
     home: {
       headline: 'Parlez clairement. Pensez directement.',
@@ -156,6 +159,7 @@ export const UI_COPY: Record<Language, UiDictionary> = {
       write: 'Schreiben',
       bridge: 'Brücke',
       awards: 'Erfolge',
+      ielts: 'IELTS',
     },
     home: {
       headline: 'Klar sprechen. Direkt denken.',

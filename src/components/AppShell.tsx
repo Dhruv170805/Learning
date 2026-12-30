@@ -15,6 +15,7 @@ import {
   PenLine,
   GitCompareArrows,
   Award,
+  GraduationCap,
   LogOut,
 } from 'lucide-react';
 import { LANGUAGES } from '@/lib/languages';
@@ -72,6 +73,7 @@ function ShellInner({ children }: { children: React.ReactNode }) {
     { href: '/think', label: t.nav.think, icon: Brain },
     { href: '/write', label: t.nav.write, icon: PenLine },
     { href: '/bridge', label: t.nav.bridge, icon: GitCompareArrows },
+    { href: '/ielts', label: t.nav.ielts, icon: GraduationCap },
     { href: '/awards', label: t.nav.awards, icon: Award },
   ] as const;
 
@@ -140,6 +142,7 @@ function ShellInner({ children }: { children: React.ReactNode }) {
       pathname === '/think' ||
       pathname === '/write' ||
       pathname === '/bridge' ||
+      pathname === '/ielts' ||
       pathname === '/awards'
     ) {
       fetch('/api/state', {
@@ -316,7 +319,7 @@ function ShellInner({ children }: { children: React.ReactNode }) {
 
         <nav
           aria-label="Mobile"
-          className="print:hidden fixed inset-x-0 bottom-0 z-40 flex md:hidden items-center justify-around border-t border-[var(--border-subtle)] bg-[var(--bg-surface)]/95 backdrop-blur-xl pb-[env(safe-area-inset-bottom)]"
+          className="print:hidden fixed inset-x-0 bottom-0 z-40 flex md:hidden items-center overflow-x-auto border-t border-[var(--border-subtle)] bg-[var(--bg-surface)]/95 backdrop-blur-xl pb-[env(safe-area-inset-bottom)]"
         >
           {navItems.map((item) => {
             const Icon = item.icon;
@@ -325,7 +328,7 @@ function ShellInner({ children }: { children: React.ReactNode }) {
               <Link
                 key={item.href}
                 href={item.href}
-                className={`flex min-h-[54px] flex-1 flex-col items-center justify-center gap-1 py-1.5 text-[10px] font-medium ${
+                className={`flex min-h-[54px] min-w-[60px] flex-1 flex-col items-center justify-center gap-1 px-1 py-1.5 text-[10px] font-medium whitespace-nowrap ${
                   active
                     ? 'text-[var(--accent-primary)]'
                     : 'text-[var(--text-secondary)]'
