@@ -14,6 +14,7 @@ import {
 } from '@/lib/speech';
 import { LanguageLedger, type DailyLogItem } from '@/components/LanguageLedger';
 import { VoiceSettingsPanel } from '@/components/VoiceSettingsPanel';
+import { createClient } from '@/lib/supabase/client';
 import type { Language, RemindersConfig, ResumeState } from '@/lib/schemas';
 
 interface DailyLogRow extends DailyLogItem {
@@ -45,9 +46,29 @@ const VOICE_GREETINGS: Record<Language, string> = {
 
 const WEEKDAY_LETTERS = ['S', 'M', 'T', 'W', 'T', 'F', 'S'];
 
+function getDynamicGreeting(hour: number, uiLang: Language, userName: string): string {
+  const first = userName.trim().split(/\s+/)[0];
+  const suffix = first ? `, ${first}` : '';
+  if (uiLang === 'fr') {
+    if (hour < 12) return `Bonjour${suffix}`;
+    if (hour < 18) return `Bon après-midi${suffix}`;
+    return `Bonsoir${suffix}`;
+  }
+  if (uiLang === 'de') {
+    if (hour < 12) return `Guten Morgen${suffix}`;
+    if (hour < 18) return `Guten Tag${suffix}`;
+    return `Guten Abend${suffix}`;
+  }
+  if (hour < 12) return `Good morning${suffix}`;
+  if (hour < 18) return `Good afternoon${suffix}`;
+  return `Good evening${suffix}`;
+}
+
 export default function StudioHomePage() {
   const { uiLang, t } = useUiLang();
   const [state, setState] = useState<StudioState | null>(null);
+  const [userName, setUserName] = useState('');
+  const [liveHour, setLiveHour] = useState(9);
   const [recentLogs, setRecentLogs] = useState<DailyLogRow[]>([]);
   const [activeLang, setActiveLang] = useState<Language>('en');
   const [timerRunning, setTimerRunning] = useState(false);
@@ -103,10 +124,28 @@ export default function StudioHomePage() {
       };
     }
     const timer = setTimeout(() => {
+      setLiveHour(new Date().getHours());
       setVoicePrefs(getVoicePrefs());
       loadState().catch(() => {});
+      try {
+        const supabase = createClient();
+        supabase.auth.getUser().then(({ data }) => {
+          const metaName = data?.user?.user_metadata?.full_name;
+          if (typeof metaName === 'string' && metaName.trim()) {
+            setUserName(metaName.trim());
+          }
+        });
+      } catch {
+        // ignore if env vars are absent during static render
+      }
     }, 0);
-    return () => clearTimeout(timer);
+    const hourInterval = setInterval(() => {
+      setLiveHour(new Date().getHours());
+    }, 60_000);
+    return () => {
+      clearTimeout(timer);
+      clearInterval(hourInterval);
+    };
   }, [loadState]);
 
   const flushTimerSeconds = useCallback(
@@ -278,6 +317,9 @@ export default function StudioHomePage() {
           >
             {dateLabel}
           </time>
+          <p className="text-sm font-medium text-[var(--accent-primary)]">
+            {mounted ? getDynamicGreeting(liveHour, uiLang, userName) : ''}
+          </p>
           <h1 className="font-editorial text-4xl font-normal tracking-[-0.01em] sm:text-5xl">
             {t.home.headline}
           </h1>

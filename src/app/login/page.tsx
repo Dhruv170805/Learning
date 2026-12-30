@@ -3,6 +3,7 @@
 import React, { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { Lock, Mail, User, Calendar, ArrowRight, CheckCircle2, AlertCircle } from 'lucide-react';
+import { BrandLogo } from '@/components/BrandLogo';
 import { createClient } from '@/lib/supabase/client';
 
 export default function LoginPage() {
@@ -70,7 +71,10 @@ export default function LoginPage() {
   return (
     <div className="flex min-h-[100dvh] flex-col items-center justify-center px-4 py-8 gap-6">
       <div className="w-full max-w-md rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-8 shadow-[var(--shadow-elevated)] backdrop-blur-xl space-y-6">
-        <div className="space-y-2 text-center">
+        <div className="space-y-3 text-center">
+          <div className="flex justify-center">
+            <BrandLogo size={48} />
+          </div>
           <div className="text-xs font-semibold uppercase tracking-[0.2em] text-[var(--accent-primary)]">
             17Cadence
           </div>
