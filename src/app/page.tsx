@@ -2,7 +2,7 @@
 
 import React, { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import Link from 'next/link';
-import { Play, Pause, RotateCcw, Download, ArrowRight, Volume2, Shuffle, Smartphone } from 'lucide-react';
+import { Play, Pause, RotateCcw, Download, ArrowRight, Volume2, RefreshCw, Shuffle, Smartphone } from 'lucide-react';
 import { getLocalDateString, getSuggestedLanguageForHour, LANGUAGES } from '@/lib/languages';
 import { useUiLang } from '@/lib/i18n';
 import {
@@ -19,6 +19,7 @@ import {
 import { LanguageLedger, type DailyLogItem } from '@/components/LanguageLedger';
 import { VoiceSettingsPanel } from '@/components/VoiceSettingsPanel';
 import { TimePicker } from '@/components/ui/TimePicker';
+import { NumberStepper } from '@/components/ui/NumberStepper';
 import { createClient } from '@/lib/supabase/client';
 import type { Language, RemindersConfig, ResumeState } from '@/lib/schemas';
 
@@ -48,6 +49,14 @@ const VOICE_GREETINGS: Record<Language, string> = {
   fr: 'Bonjour. Prenez votre temps et parlez avec clarté.',
   de: 'Guten Abend. Sprechen Sie ruhig, klar und ohne Eile.',
 };
+
+const FALLBACK_QUOTES: Array<{ text: string; author: string }> = [
+  { text: 'Clarity is kindness. Say the simple true thing first.', author: '17Cadence' },
+  { text: 'We are what we repeatedly do. Excellence, then, is not an act, but a habit.', author: 'Will Durant' },
+  { text: 'To have another language is to possess a second soul.', author: 'Charlemagne' },
+  { text: 'Small daily improvements over time lead to lasting fluency.', author: '17Cadence' },
+  { text: 'Think in the language you speak, and words begin to find you.', author: '17Cadence' },
+];
 
 const WEEKDAY_LETTERS = ['S', 'M', 'T', 'W', 'T', 'F', 'S'];
 
@@ -84,6 +93,7 @@ export default function StudioHomePage() {
   const [targetMinutes, setTargetMinutes] = useState(20);
   const [savedNotice, setSavedNotice] = useState('');
   const [dailyQuote, setDailyQuote] = useState<{ text: string; author: string } | null>(null);
+  const [quoteIdx, setQuoteIdx] = useState(0);
   const [voicePrefs, setVoicePrefs] = useState<VoicePrefsMap>(() => getVoicePrefs());
   const mounted = useSyncExternalStore(
     () => () => {},
@@ -204,6 +214,27 @@ export default function StudioHomePage() {
     pendingSecondsRef.current = 0;
     await flushTimerSeconds(chunk, activeLang);
     setSessionSeconds(0);
+  };
+
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.code !== 'Space' || e.metaKey || e.ctrlKey || e.altKey) return;
+      const target = e.target as HTMLElement | null;
+      const tag = target?.tagName.toLowerCase();
+      if (tag === 'input' || tag === 'textarea' || tag === 'select' || tag === 'button' || tag === 'a' || target?.isContentEditable) {
+        return;
+      }
+      e.preventDefault();
+      setTimerRunning((prev) => !prev);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, []);
+
+  const handleNextQuote = () => {
+    const nextIdx = (quoteIdx + 1) % FALLBACK_QUOTES.length;
+    setQuoteIdx(nextIdx);
+    setDailyQuote(FALLBACK_QUOTES[nextIdx]);
   };
 
   const handleSelectLanguage = async (lang: Language) => {
@@ -396,6 +427,15 @@ export default function StudioHomePage() {
               >
                 <Volume2 className="h-3.5 w-3.5" />
               </button>
+              <button
+                type="button"
+                onClick={handleNextQuote}
+                aria-label="Next quote"
+                title="Next quote"
+                className="shrink-0 rounded-md p-1 text-[var(--text-secondary)] transition-colors hover:bg-[var(--bg-elevated)] hover:text-[var(--text-primary)]"
+              >
+                <RefreshCw className="h-3.5 w-3.5" />
+              </button>
             </div>
           )}
         </div>
@@ -502,7 +542,12 @@ export default function StudioHomePage() {
                 </button>
               </div>
             </div>
-            <p className="text-xs text-[var(--text-secondary)]">{t.home.autoSaves}</p>
+            <p className="text-xs text-[var(--text-secondary)]">
+              {t.home.autoSaves}{' '}
+              <span className="hidden sm:inline text-[var(--text-secondary)]/80">
+                (Press <kbd className="rounded border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-1 py-0.5 font-mono-num text-[10px]">Space</kbd> to start/pause.)
+              </span>
+            </p>
           </div>
 
           <div className="border-t border-[var(--border-subtle)] pt-6 space-y-3">
@@ -596,21 +641,20 @@ export default function StudioHomePage() {
                   />
                 </div>
               ))}
-              <label className="flex flex-col gap-1 text-xs text-[var(--text-secondary)]">
+              <div className="flex flex-col gap-1 text-xs text-[var(--text-secondary)]">
                 <span>Goal (min)</span>
-                <input
-                  type="number"
+                <NumberStepper
+                  ariaLabel="daily goal minutes"
+                  value={state.reminders.dailyTargetMinutes}
                   min={5}
                   max={180}
-                  value={state.reminders.dailyTargetMinutes}
-                  onChange={(e) => {
-                    const val = Math.max(5, Math.min(180, Number(e.target.value) || 20));
+                  step={5}
+                  onChange={(val) => {
                     setTargetMinutes(val);
                     saveReminders({ ...state.reminders, dailyTargetMinutes: val });
                   }}
-                  className="min-h-[40px] rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2.5 py-2 text-sm text-[var(--text-primary)] backdrop-blur-md"
                 />
-              </label>
+              </div>
             </div>
 
             <div className="flex items-start gap-2.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3.5 py-2.5 text-xs text-[var(--text-secondary)]">

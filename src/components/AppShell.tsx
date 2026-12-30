@@ -18,6 +18,7 @@ import {
   GraduationCap,
   LogOut,
   ChevronDown,
+  WifiOff,
 } from 'lucide-react';
 import { getLocalDateString, LANGUAGES } from '@/lib/languages';
 import { UiLangProvider, useUiLang } from '@/lib/i18n';
@@ -38,6 +39,19 @@ function ShellInner({ children }: { children: React.ReactNode }) {
   const moreRef = React.useRef<HTMLDivElement>(null);
   const lastCheckedMinuteRef = React.useRef<string>('');
   const [reminders, setReminders] = useState<RemindersConfig | null>(null);
+  const [isOffline, setIsOffline] = useState(false);
+
+  useEffect(() => {
+    const sync = () => setIsOffline(!navigator.onLine);
+    const t = setTimeout(sync, 0);
+    window.addEventListener('online', sync);
+    window.addEventListener('offline', sync);
+    return () => {
+      clearTimeout(t);
+      window.removeEventListener('online', sync);
+      window.removeEventListener('offline', sync);
+    };
+  }, []);
 
   const navItems = [
     { href: '/', label: t.nav.today, icon: LayoutDashboard },
@@ -317,6 +331,15 @@ function ShellInner({ children }: { children: React.ReactNode }) {
           </div>
         </header>
 
+        {isOffline && (
+          <div className="print:hidden mx-auto mt-4 w-full max-w-6xl pl-[max(1rem,env(safe-area-inset-left))] pr-[max(1rem,env(safe-area-inset-right))] sm:px-8">
+            <div className="flex items-center gap-2.5 rounded-xl border border-amber-500/35 bg-amber-500/10 px-4 py-2.5 text-xs font-medium text-amber-700 dark:text-amber-300 backdrop-blur-md">
+              <WifiOff className="h-4 w-4 shrink-0" />
+              <span>You are offline. Practice continues locally and will sync when you reconnect.</span>
+            </div>
+          </div>
+        )}
+
         {dueBanner && (
           <div className="print:hidden mx-auto mt-4 w-full max-w-6xl pl-[max(1rem,env(safe-area-inset-left))] pr-[max(1rem,env(safe-area-inset-right))] sm:px-8">
             <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-4 py-3 text-sm backdrop-blur-md">
@@ -376,29 +399,35 @@ function ShellInner({ children }: { children: React.ReactNode }) {
           </div>
         </footer>
 
-        <nav
-          aria-label="Mobile"
-          className="print:hidden fixed inset-x-0 bottom-0 z-40 flex md:hidden items-center overflow-x-auto border-t border-[var(--border-subtle)] bg-[var(--bg-surface)]/95 backdrop-blur-xl pb-[env(safe-area-inset-bottom)]"
-        >
-          {navItems.map((item) => {
-            const Icon = item.icon;
-            const active = pathname === item.href;
-            return (
-              <Link
-                key={item.href}
-                href={item.href}
-                className={`flex min-h-[54px] min-w-[60px] flex-1 flex-col items-center justify-center gap-1 px-1 py-1.5 text-[10px] font-medium whitespace-nowrap ${
-                  active
-                    ? 'text-[var(--accent-primary)]'
-                    : 'text-[var(--text-secondary)]'
-                }`}
-              >
-                <Icon className="h-4 w-4" />
-                <span>{item.label}</span>
-              </Link>
-            );
-          })}
-        </nav>
+        <div className="print:hidden fixed inset-x-0 bottom-0 z-40 md:hidden">
+          <nav
+            aria-label="Mobile"
+            className="flex items-center overflow-x-auto border-t border-[var(--border-subtle)] bg-[var(--bg-surface)]/95 pr-8 backdrop-blur-xl pb-[env(safe-area-inset-bottom)]"
+          >
+            {navItems.map((item) => {
+              const Icon = item.icon;
+              const active = pathname === item.href;
+              return (
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  className={`flex min-h-[54px] min-w-[60px] flex-1 flex-col items-center justify-center gap-1 px-1 py-1.5 text-[10px] font-medium whitespace-nowrap ${
+                    active
+                      ? 'text-[var(--accent-primary)]'
+                      : 'text-[var(--text-secondary)]'
+                  }`}
+                >
+                  <Icon className="h-4 w-4" />
+                  <span>{item.label}</span>
+                </Link>
+              );
+            })}
+          </nav>
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-y-0 right-0 w-10 bg-gradient-to-l from-[var(--bg-canvas)] to-transparent"
+          />
+        </div>
       </div>
     </div>
   );
