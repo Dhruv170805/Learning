@@ -221,7 +221,7 @@ export default function SpeakLabPage() {
       {/* Main Focused Workspace */}
       <section className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6 backdrop-blur-xl space-y-6">
         <div className="flex items-start justify-between gap-4">
-          <div className="space-y-2">
+          <div className="flex flex-col gap-2">
             <span className="text-xs font-medium uppercase tracking-widest text-[var(--text-secondary)]">
               2-Minute Solo Prompt
             </span>
