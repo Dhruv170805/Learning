@@ -29,31 +29,25 @@ export function BrandLogo({ size = 32, className = '' }: { size?: number; classN
         </linearGradient>
       </defs>
       <rect width="64" height="64" rx="16" fill={`url(#${bgId})`} />
-      <path
-        d="M14 14H50C52.2 14 54 15.8 54 18V42C54 44.2 52.2 46 50 46H25L16 52V46H14C11.8 46 10 44.2 10 42V18C10 15.8 11.8 14 14 14Z"
-        fill="white"
-        fillOpacity="0.08"
-        stroke="white"
-        strokeOpacity="0.24"
-        strokeWidth="1.4"
-      />
-      <path
-        d="M16.5 25.5L20.5 22V40"
-        stroke="white"
-        strokeWidth="3.6"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-      <path
-        d="M25.5 22H35L28.5 40"
-        stroke="white"
-        strokeWidth="3.6"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-      <line x1="40.5" y1="27" x2="40.5" y2="35" stroke={`url(#${waveId})`} strokeWidth="3.2" strokeLinecap="round" />
-      <line x1="45.5" y1="21.5" x2="45.5" y2="40.5" stroke={`url(#${waveId})`} strokeWidth="3.2" strokeLinecap="round" />
-      <line x1="50.5" y1="25" x2="50.5" y2="37" stroke={`url(#${waveId})`} strokeOpacity="0.82" strokeWidth="3.2" strokeLinecap="round" />
+      <g transform="translate(-1.5 1)">
+        <path
+          d="M16.5 25.5L20.5 22V40"
+          stroke="white"
+          strokeWidth="4"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
+        <path
+          d="M25.5 22H35L28.5 40"
+          stroke="white"
+          strokeWidth="4"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
+        <line x1="41" y1="26.5" x2="41" y2="35.5" stroke={`url(#${waveId})`} strokeWidth="3.5" strokeLinecap="round" />
+        <line x1="46" y1="20.5" x2="46" y2="41.5" stroke={`url(#${waveId})`} strokeWidth="3.5" strokeLinecap="round" />
+        <line x1="51" y1="24.5" x2="51" y2="37.5" stroke={`url(#${waveId})`} strokeOpacity="0.85" strokeWidth="3.5" strokeLinecap="round" />
+      </g>
     </svg>
   );
 }
