@@ -21,6 +21,8 @@ import {
   Settings,
   ChevronDown,
   WifiOff,
+  MoreHorizontal,
+  X,
 } from 'lucide-react';
 import { getLocalDateString, LANGUAGES } from '@/lib/languages';
 import { UiLangProvider, useUiLang } from '@/lib/i18n';
@@ -28,6 +30,7 @@ import { LearningLanguagesProvider } from '@/lib/learningLanguages';
 import { VERSION_LABEL } from '@/lib/version';
 import { sendNativeNotification } from '@/lib/notifications';
 import { BrandLogo } from '@/components/BrandLogo';
+import { SettingsDrawer } from '@/components/SettingsDrawer';
 import type { Language, RemindersConfig } from '@/lib/schemas';
 
 function ShellInner({ children }: { children: React.ReactNode }) {
@@ -44,6 +47,8 @@ function ShellInner({ children }: { children: React.ReactNode }) {
   const [now, setNow] = useState<Date | null>(null);
   const [dueBanner, setDueBanner] = useState<{ lang: Language; body: string } | null>(null);
   const [moreOpen, setMoreOpen] = useState(false);
+  const [mobileMoreOpen, setMobileMoreOpen] = useState(false);
+  const [settingsOpen, setSettingsOpen] = useState(false);
   const moreRef = React.useRef<HTMLDivElement>(null);
   const lastCheckedMinuteRef = React.useRef<string>('');
   const [reminders, setReminders] = useState<RemindersConfig | null>(null);
@@ -357,18 +362,19 @@ function ShellInner({ children }: { children: React.ReactNode }) {
               >
                 {dark ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
               </button>
-              <Link
-                href="/settings"
+              <button
+                type="button"
+                onClick={() => setSettingsOpen(true)}
                 aria-label="Studio settings"
                 title="Settings"
                 className={`flex h-9 w-9 items-center justify-center rounded-lg hover:bg-[var(--bg-elevated)] hover:text-[var(--text-primary)] ${
-                  pathname === '/settings'
+                  settingsOpen || pathname === '/settings'
                     ? 'bg-[var(--accent-primary-soft)] text-[var(--accent-primary)]'
                     : 'text-[var(--text-secondary)]'
                 }`}
               >
                 <Settings className="h-4 w-4" />
-              </Link>
+              </button>
               <button
                 type="button"
                 onClick={handleSignOut}
@@ -452,35 +458,117 @@ function ShellInner({ children }: { children: React.ReactNode }) {
           </div>
         </footer>
 
-        <div className="print:hidden fixed inset-x-0 bottom-0 z-40 md:hidden">
-          <nav
-            aria-label="Mobile"
-            className="flex items-center overflow-x-auto border-t border-[var(--border-subtle)] bg-[var(--bg-surface)]/95 pr-8 backdrop-blur-xl pb-[env(safe-area-inset-bottom)]"
+        {/* Native 5-Tab Mobile Bottom Bar (Zero Horizontal Scrolling) */}
+        <nav
+          aria-label="Mobile"
+          className="print:hidden fixed inset-x-0 bottom-0 z-40 grid grid-cols-5 md:hidden border-t border-[var(--border-subtle)] bg-[var(--bg-surface)]/95 backdrop-blur-xl pb-[env(safe-area-inset-bottom)]"
+        >
+          {[
+            { href: '/', label: t.nav.today, icon: LayoutDashboard },
+            { href: '/learn', label: t.nav.learn, icon: BookOpen },
+            { href: '/speak', label: t.nav.speak, icon: Mic },
+            { href: '/watch', label: t.nav.watch, icon: Tv },
+          ].map((item) => {
+            const Icon = item.icon;
+            const active = pathname === item.href;
+            return (
+              <Link
+                key={item.href}
+                href={item.href}
+                className={`flex min-h-[56px] flex-col items-center justify-center gap-1 py-1.5 text-[10px] font-medium whitespace-nowrap ${
+                  active
+                    ? 'text-[var(--accent-primary)]'
+                    : 'text-[var(--text-secondary)]'
+                }`}
+              >
+                <Icon className="h-4 w-4" />
+                <span>{item.label}</span>
+              </Link>
+            );
+          })}
+          <button
+            type="button"
+            onClick={() => setMobileMoreOpen(true)}
+            className={`flex min-h-[56px] flex-col items-center justify-center gap-1 py-1.5 text-[10px] font-medium whitespace-nowrap ${
+              mobileMoreOpen || ['/news', '/think', '/write', '/bridge', '/ielts', '/awards'].includes(pathname)
+                ? 'text-[var(--accent-primary)]'
+                : 'text-[var(--text-secondary)]'
+            }`}
           >
-            {navItems.map((item) => {
-              const Icon = item.icon;
-              const active = pathname === item.href;
-              return (
-                <Link
-                  key={item.href}
-                  href={item.href}
-                  className={`flex min-h-[54px] min-w-[60px] flex-1 flex-col items-center justify-center gap-1 px-1 py-1.5 text-[10px] font-medium whitespace-nowrap ${
-                    active
-                      ? 'text-[var(--accent-primary)]'
-                      : 'text-[var(--text-secondary)]'
-                  }`}
-                >
-                  <Icon className="h-4 w-4" />
-                  <span>{item.label}</span>
-                </Link>
-              );
-            })}
-          </nav>
+            <MoreHorizontal className="h-4 w-4" />
+            <span>More</span>
+          </button>
+        </nav>
+
+        {/* Mobile More Bottom Sheet */}
+        {mobileMoreOpen && (
           <div
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-y-0 right-0 w-10 bg-gradient-to-l from-[var(--bg-canvas)] to-transparent"
-          />
-        </div>
+            className="fixed inset-0 z-50 flex items-end md:hidden"
+            role="dialog"
+            aria-modal="true"
+            aria-label="More navigation"
+          >
+            <div
+              aria-hidden="true"
+              onClick={() => setMobileMoreOpen(false)}
+              className="fixed inset-0 bg-black/45 backdrop-blur-sm"
+            />
+            <div className="relative z-10 w-full rounded-t-3xl border-t border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-5 pt-4 pb-[calc(1.5rem+env(safe-area-inset-bottom))] shadow-[var(--shadow-elevated)] space-y-4">
+              <div className="flex items-center justify-between">
+                <h2 className="font-editorial text-2xl font-normal">More</h2>
+                <button
+                  type="button"
+                  aria-label="Close menu"
+                  onClick={() => setMobileMoreOpen(false)}
+                  className="flex h-9 w-9 items-center justify-center rounded-lg text-[var(--text-secondary)] hover:bg-[var(--bg-elevated)]"
+                >
+                  <X className="h-4 w-4" />
+                </button>
+              </div>
+              <div className="grid grid-cols-2 gap-2.5">
+                {[
+                  { href: '/news', label: t.nav.news, icon: Newspaper },
+                  { href: '/think', label: t.nav.think, icon: Brain },
+                  { href: '/write', label: t.nav.write, icon: PenLine },
+                  { href: '/bridge', label: t.nav.bridge, icon: GitCompareArrows },
+                  { href: '/ielts', label: t.nav.ielts, icon: GraduationCap },
+                  { href: '/awards', label: t.nav.awards, icon: Award },
+                ].map((item) => {
+                  const Icon = item.icon;
+                  const active = pathname === item.href;
+                  return (
+                    <Link
+                      key={item.href}
+                      href={item.href}
+                      onClick={() => setMobileMoreOpen(false)}
+                      className={`flex min-h-[48px] items-center gap-3 rounded-xl border px-3.5 py-2.5 text-sm font-medium ${
+                        active
+                          ? 'border-[var(--accent-primary)]/40 bg-[var(--accent-primary-soft)] text-[var(--accent-primary)]'
+                          : 'border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-primary)]'
+                      }`}
+                    >
+                      <Icon className="h-4 w-4 shrink-0" />
+                      <span>{item.label}</span>
+                    </Link>
+                  );
+                })}
+                <button
+                  type="button"
+                  onClick={() => {
+                    setMobileMoreOpen(false);
+                    setSettingsOpen(true);
+                  }}
+                  className="col-span-2 flex min-h-[48px] items-center gap-3 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3.5 py-2.5 text-sm font-medium text-[var(--text-primary)]"
+                >
+                  <Settings className="h-4 w-4 shrink-0 text-[var(--accent-primary)]" />
+                  <span>Studio Settings &amp; Study Plan</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
+
+        <SettingsDrawer open={settingsOpen} onClose={() => setSettingsOpen(false)} />
       </div>
     </div>
   );
