@@ -77,31 +77,58 @@ function getUserTimezoneHour(): number {
   }
 }
 
+type DayPart = 'lateNight' | 'earlyMorning' | 'morning' | 'afternoon' | 'evening' | 'night';
+
+const GREETING_POOL: Record<Language, Record<DayPart, string[]>> = {
+  en: {
+    lateNight: ['Late night session', 'Quiet midnight practice', 'Burning the midnight oil', 'Still going strong'],
+    earlyMorning: ['Early morning', 'Fresh start', 'Quiet morning focus', 'Bright and early'],
+    morning: ['Good morning', 'Ready to speak clearly', 'Crisp morning session', 'Morning momentum'],
+    afternoon: ['Good afternoon', 'Midday reset', 'Steady afternoon flow', 'Keep the rhythm'],
+    evening: ['Good evening', 'Golden hour practice', 'Evening wind-down', 'Unwind and practice'],
+    night: ['Calm night session', 'Easy evening review', 'One last practice', 'Quiet night focus'],
+  },
+  fr: {
+    lateNight: ['Session nocturne', 'Calme de minuit', 'Travail de nuit', 'Toujours motivé'],
+    earlyMorning: ['Bon début de matinée', 'Nouveau départ', 'Matinée sereine', 'Tôt et concentré'],
+    morning: ['Bonjour', 'Belle matinée', 'Matinée productive', 'Prêt à pratiquer'],
+    afternoon: ['Bon après-midi', 'Pause de midi', 'Bel élan', 'Gardez le rythme'],
+    evening: ['Bonsoir', 'Session du soir', 'Fin de journée calme', 'Moment de pratique'],
+    night: ['Douce soirée', 'Dernière révision', 'Soirée tranquille', 'Calme nocturne'],
+  },
+  de: {
+    lateNight: ['Späte Lernsession', 'Ruhige Nachtstunde', 'Noch hellwach', 'Nachteulen-Session'],
+    earlyMorning: ['Früher Start', 'Frischer Morgen', 'Ruhiger Auftakt', 'Morgenfokus'],
+    morning: ['Guten Morgen', 'Bereit für heute', 'Klarer Morgen', 'Guter Start'],
+    afternoon: ['Guten Tag', 'Mittagspause nutzen', 'Bleib im Rhythmus', 'Starker Nachmittag'],
+    evening: ['Guten Abend', 'Abend-Session', 'Ruhiger Ausklang', 'Zeit zum Üben'],
+    night: ['Gute Nacht-Session', 'Letzte Wiederholung', 'Entspannter Abend', 'Stille Übungszeit'],
+  },
+};
+
+function getDaySeed(): number {
+  const now = new Date();
+  const start = new Date(now.getFullYear(), 0, 0);
+  return Math.floor((now.getTime() - start.getTime()) / 86_400_000);
+}
+
 function getDynamicGreeting(hour: number, uiLang: Language, userName: string): string {
+  const part: DayPart =
+    hour < 5
+      ? 'lateNight'
+      : hour < 9
+        ? 'earlyMorning'
+        : hour < 12
+          ? 'morning'
+          : hour < 17
+            ? 'afternoon'
+            : hour < 21
+              ? 'evening'
+              : 'night';
+  const list = GREETING_POOL[uiLang][part];
+  const phrase = list[getDaySeed() % list.length];
   const first = userName.trim().split(/\s+/)[0];
-  const suffix = first ? `, ${first}` : '';
-  if (uiLang === 'fr') {
-    if (hour < 5) return `Session nocturne${suffix}`;
-    if (hour < 9) return `Bon début de matinée${suffix}`;
-    if (hour < 12) return `Bonjour${suffix}`;
-    if (hour < 17) return `Bon après-midi${suffix}`;
-    if (hour < 21) return `Bonsoir${suffix}`;
-    return `Douce soirée${suffix}`;
-  }
-  if (uiLang === 'de') {
-    if (hour < 5) return `Späte Lernsession${suffix}`;
-    if (hour < 9) return `Früher Start${suffix}`;
-    if (hour < 12) return `Guten Morgen${suffix}`;
-    if (hour < 17) return `Guten Tag${suffix}`;
-    if (hour < 21) return `Guten Abend${suffix}`;
-    return `Gute Nacht-Session${suffix}`;
-  }
-  if (hour < 5) return `Late night session${suffix}`;
-  if (hour < 9) return `Early morning${suffix}`;
-  if (hour < 12) return `Good morning${suffix}`;
-  if (hour < 17) return `Good afternoon${suffix}`;
-  if (hour < 21) return `Good evening${suffix}`;
-  return `Calm night session${suffix}`;
+  return first ? `${phrase}, ${first}` : phrase;
 }
 
 export default function StudioHomePage() {
