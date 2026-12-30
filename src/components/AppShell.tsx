@@ -448,12 +448,6 @@ function ShellInner({ children }: { children: React.ReactNode }) {
               <Link href="/cookies" className="hover:text-[var(--text-primary)]">
                 Cookies
               </Link>
-              <Link href="/settings" className="hover:text-[var(--text-primary)]">
-                Settings
-              </Link>
-              <a href="/api/export" className="hover:text-[var(--text-primary)]">
-                {t.footer.exportBackup}
-              </a>
             </div>
           </div>
         </footer>
