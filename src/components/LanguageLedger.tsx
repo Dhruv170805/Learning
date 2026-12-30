@@ -58,7 +58,7 @@ export function LanguageLedger({
         ];
 
         return (
-          <div key={code} className="py-5 space-y-3">
+          <div key={code} className="py-6 space-y-3">
             <div className="flex items-center justify-between">
               <div>
                 <span className={`text-xs font-medium ${meta.accentText}`}>{meta.blockLabel}</span>

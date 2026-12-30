@@ -15,33 +15,57 @@ export function IeltsQuizPanel({ mode, tests }: IeltsQuizPanelProps) {
   const [testIdx, setTestIdx] = useState(0);
   const [answers, setAnswers] = useState<Record<string, number>>({});
   const [submitted, setSubmitted] = useState(false);
+  const [logged, setLogged] = useState(false);
   const [showScript, setShowScript] = useState(mode === 'reading');
   const [notice, setNotice] = useState('');
 
   const active = tests[testIdx % tests.length];
   const score = scoreQuiz(active.questions, answers);
+  const answeredCount = Object.keys(answers).length;
 
   const handleSelectTest = (idx: number) => {
     setTestIdx(idx);
     setAnswers({});
     setSubmitted(false);
+    setLogged(false);
     setNotice('');
     setShowScript(mode === 'reading');
   };
 
+  const handleReset = () => {
+    setAnswers({});
+    setSubmitted(false);
+    setNotice('');
+  };
+
   const handleSubmit = async () => {
+    if (answeredCount === 0) {
+      setNotice('Answer at least one question before checking.');
+      return;
+    }
     setSubmitted(true);
-    await fetch('/api/logs', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        date: getLocalDateString(),
-        lang: 'en',
-        addSeconds: 300,
-        clarityDone: true,
-      }),
-    }).catch(() => {});
-    setNotice(`Result logged (+5 min): ${score.correct}/${score.total} (${score.pct}%)`);
+    if (!logged) {
+      setLogged(true);
+      try {
+        const res = await fetch('/api/logs', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            date: getLocalDateString(),
+            lang: 'en',
+            addSeconds: 300,
+            clarityDone: true,
+          }),
+        });
+        if (res.ok) {
+          setNotice(`Result logged (+5 min): ${score.correct}/${score.total} (${score.pct}%)`);
+          return;
+        }
+      } catch {
+        // fall through to score-only notice
+      }
+    }
+    setNotice(`Score: ${score.correct}/${score.total} (${score.pct}%)`);
   };
 
   return (
@@ -94,7 +118,7 @@ export function IeltsQuizPanel({ mode, tests }: IeltsQuizPanelProps) {
         </div>
       </div>
 
-      <div className="rounded-xl bg-[var(--bg-elevated)] p-5 space-y-2">
+      <div className="rounded-xl bg-[var(--bg-elevated)] p-4 space-y-2">
         <div className="text-xs font-semibold text-[var(--accent-primary)]">{active.title}</div>
         {showScript ? (
           <p className="text-sm leading-relaxed">{active.passage}</p>
@@ -156,16 +180,27 @@ export function IeltsQuizPanel({ mode, tests }: IeltsQuizPanelProps) {
           </span>
         ) : (
           <span className="text-xs text-[var(--text-secondary)]">
-            {Object.keys(answers).length} / {active.questions.length} answered
+            {answeredCount} / {active.questions.length} answered
           </span>
         )}
-        <button
-          type="button"
-          onClick={handleSubmit}
-          className="min-h-[42px] rounded-xl bg-[var(--accent-primary)] px-5 py-2 text-sm font-medium text-[var(--accent-contrast)] shadow-[var(--shadow-cta)]"
-        >
-          {submitted ? 'Re-check Score' : 'Check Answers'}
-        </button>
+        <div className="flex flex-wrap items-center gap-2">
+          {submitted && (
+            <button
+              type="button"
+              onClick={handleReset}
+              className="min-h-[42px] rounded-xl border border-[var(--border-subtle)] px-4 py-2 text-sm font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+            >
+              Try Again
+            </button>
+          )}
+          <button
+            type="button"
+            onClick={handleSubmit}
+            className="min-h-[42px] rounded-xl bg-[var(--accent-primary)] px-5 py-2 text-sm font-medium text-[var(--accent-contrast)] shadow-[var(--shadow-cta)]"
+          >
+            {submitted ? 'Re-check Score' : 'Check Answers'}
+          </button>
+        </div>
       </div>
     </section>
   );

@@ -45,6 +45,10 @@
   --shadow-cta: 0 8px 22px -6px rgba(45, 212, 191, 0.28);
 }
 
+html {
+  scrollbar-gutter: stable;
+}
+
 html,
 body {
   background-color: var(--bg-canvas);

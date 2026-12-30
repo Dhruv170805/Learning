@@ -240,7 +240,7 @@ export default function TrilingualBridgePage() {
 
       <section className="divide-y divide-[var(--border-subtle)] rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-6 shadow-[var(--shadow-surface)] backdrop-blur-xl">
         {entries.map((item) => (
-          <div key={item.id} className="py-5 space-y-3">
+          <div key={item.id} className="py-6 space-y-3">
             <h3 className="text-sm font-semibold">{item.topic}</h3>
             <div className="grid gap-4 md:grid-cols-3">
               {(

@@ -44,7 +44,7 @@ export function VoiceSettingsPanel({
         </span>
       </summary>
 
-      <div className="mt-5 grid gap-5 sm:grid-cols-3">
+      <div className="mt-6 grid gap-6 sm:grid-cols-3">
         {(['en', 'fr', 'de'] as Language[]).map((code) => {
           const voices = mounted ? getVoicesForLanguage(code) : [];
           const pref = voicePrefs[code];

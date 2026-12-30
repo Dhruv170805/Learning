@@ -65,6 +65,7 @@ export default function IeltsStudioPage() {
   const [lexicalScore, setLexicalScore] = useState(4);
   const [grammarScore, setGrammarScore] = useState(4);
   const [speakNotice, setSpeakNotice] = useState('');
+  const [savingSpeak, setSavingSpeak] = useState(false);
   const mediaRecorderRef = useRef<MediaRecorder | null>(null);
   const chunksRef = useRef<Blob[]>([]);
   const recognitionRef = useRef<SpeechRecognitionLike | null>(null);
@@ -73,6 +74,7 @@ export default function IeltsStudioPage() {
   const [writingIdx, setWritingIdx] = useState(0);
   const [essay, setEssay] = useState('');
   const [checking, setChecking] = useState(false);
+  const [savingWrite, setSavingWrite] = useState(false);
   const [matches, setMatches] = useState<GrammarMatch[]>([]);
   const [checkMsg, setCheckMsg] = useState('');
   const [writeNotice, setWriteNotice] = useState('');
@@ -94,6 +96,39 @@ export default function IeltsStudioPage() {
       if (audioUrl) URL.revokeObjectURL(audioUrl);
     };
   }, [audioUrl]);
+
+  useEffect(() => {
+    return () => {
+      if (mediaRecorderRef.current?.state === 'recording') {
+        mediaRecorderRef.current.stop();
+      }
+      try {
+        recognitionRef.current?.stop();
+      } catch {
+        // ignore if already stopped
+      }
+    };
+  }, []);
+
+  const resetSpeakingPromptState = () => {
+    if (mediaRecorderRef.current?.state === 'recording') {
+      mediaRecorderRef.current.stop();
+    }
+    try {
+      recognitionRef.current?.stop();
+    } catch {
+      // ignore if already stopped
+    }
+    setRecording(false);
+    setPrepLeft(0);
+    setElapsedSec(0);
+    setTranscript('');
+    setSpeakNotice('');
+    if (audioUrl) {
+      URL.revokeObjectURL(audioUrl);
+      setAudioUrl(null);
+    }
+  };
 
   const speakingList = IELTS_SPEAKING_PROMPTS[part];
   const activeSpeakPrompt = speakingList[promptIdx % speakingList.length];
@@ -167,22 +202,30 @@ export default function IeltsStudioPage() {
   };
 
   const saveSpeaking = async () => {
-    const duration = Math.max(1, elapsedSec);
-    const res = await fetch('/api/speaking', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        lang: 'en',
-        promptText: `[IELTS ${activeSpeakPrompt.label}] ${activeSpeakPrompt.prompt}`,
-        durationSec: duration,
-        transcript,
-        clarityPacing: fluencyScore,
-        clarityEndings: lexicalScore,
-        clarityFlow: grammarScore,
-      }),
-    });
+    if (savingSpeak) return;
+    setSavingSpeak(true);
+    setSpeakNotice('');
+    try {
+      const duration = Math.max(1, elapsedSec);
+      const res = await fetch('/api/speaking', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          lang: 'en',
+          promptText: `[IELTS ${activeSpeakPrompt.label}] ${activeSpeakPrompt.prompt}`,
+          durationSec: duration,
+          transcript,
+          clarityPacing: fluencyScore,
+          clarityEndings: lexicalScore,
+          clarityFlow: grammarScore,
+        }),
+      });
 
-    if (res.ok) {
+      if (!res.ok) {
+        setSpeakNotice('Could not save speaking session. Please try again.');
+        return;
+      }
+
       await fetch('/api/logs', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -193,8 +236,12 @@ export default function IeltsStudioPage() {
           speakingDone: true,
           clarityDone: true,
         }),
-      });
+      }).catch(() => {});
       setSpeakNotice('IELTS speaking session saved to your progress.');
+    } catch {
+      setSpeakNotice('Network error while saving speaking session.');
+    } finally {
+      setSavingSpeak(false);
     }
   };
 
@@ -220,29 +267,40 @@ export default function IeltsStudioPage() {
 
   const copyAiFeedbackPrompt = async () => {
     const prompt = `Evaluate this original IELTS ${activeWritePrompt.task.toUpperCase()} response on Task Response, Coherence & Cohesion, Lexical Resource, and Grammatical Range. Do not claim an official score—list 3 concrete improvements and a clearer rewrite:\n\nPrompt: ${activeWritePrompt.prompt}\n\nResponse:\n${essay}`;
-    await navigator.clipboard.writeText(prompt);
-    setWriteNotice('AI feedback prompt copied.');
+    try {
+      await navigator.clipboard.writeText(prompt);
+      setWriteNotice('AI feedback prompt copied.');
+    } catch {
+      setWriteNotice('Clipboard access blocked. Copy manually if needed.');
+    }
     setTimeout(() => setWriteNotice(''), 2500);
   };
 
   const saveEssay = async () => {
-    if (!essay.trim()) return;
-    const res = await fetch('/api/journal', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        date: getLocalDateString(),
-        lang: 'en',
-        lineHappened: `[IELTS ${activeWritePrompt.title}]`,
-        lineFelt: '',
-        lineLearned: '',
-        lineOpinion: '',
-        lineTomorrow: '',
-        correctedText: essay.trim(),
-      }),
-    });
+    if (!essay.trim() || savingWrite) return;
+    setSavingWrite(true);
+    setWriteNotice('');
+    try {
+      const res = await fetch('/api/journal', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          date: getLocalDateString(),
+          lang: 'en',
+          lineHappened: `[IELTS ${activeWritePrompt.title}]`,
+          lineFelt: '',
+          lineLearned: '',
+          lineOpinion: '',
+          lineTomorrow: '',
+          correctedText: essay.trim(),
+        }),
+      });
 
-    if (res.ok) {
+      if (!res.ok) {
+        setWriteNotice('Could not save essay. Please try again.');
+        return;
+      }
+
       await fetch('/api/logs', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -252,8 +310,12 @@ export default function IeltsStudioPage() {
           addSeconds: activeWritePrompt.task === 'task1' ? 600 : 1200,
           writingDone: true,
         }),
-      });
+      }).catch(() => {});
       setWriteNotice('IELTS writing response saved to your history.');
+    } catch {
+      setWriteNotice('Network error while saving essay.');
+    } finally {
+      setSavingWrite(false);
     }
   };
 
@@ -307,9 +369,9 @@ export default function IeltsStudioPage() {
                   key={p}
                   type="button"
                   onClick={() => {
+                    resetSpeakingPromptState();
                     setPart(p);
                     setPromptIdx(0);
-                    setPrepLeft(0);
                   }}
                   className={`min-h-[36px] rounded-xl px-3.5 py-1.5 text-xs font-medium ${
                     part === p
@@ -324,7 +386,10 @@ export default function IeltsStudioPage() {
 
             <button
               type="button"
-              onClick={() => setPromptIdx((i) => i + 1)}
+              onClick={() => {
+                resetSpeakingPromptState();
+                setPromptIdx((i) => i + 1);
+              }}
               className="inline-flex min-h-[36px] items-center gap-1.5 rounded-xl border border-[var(--border-subtle)] px-3 py-1.5 text-xs font-medium"
             >
               <RefreshCw className="h-3.5 w-3.5" />
@@ -332,7 +397,7 @@ export default function IeltsStudioPage() {
             </button>
           </div>
 
-          <div className="space-y-2 border-y border-[var(--border-subtle)] py-5">
+          <div className="space-y-2 border-y border-[var(--border-subtle)] py-6">
             <div className="flex items-start justify-between gap-3">
               <div>
                 <div className="text-xs font-semibold text-[var(--accent-primary)]">
@@ -432,10 +497,10 @@ export default function IeltsStudioPage() {
             ))}
           </div>
 
-          <div className="flex items-center justify-between">
+          <div className="flex flex-wrap items-center justify-between gap-3">
             {speakNotice ? (
               <span className="inline-flex items-center gap-1.5 text-xs text-emerald-600 dark:text-emerald-400">
-                <CheckCircle2 className="h-4 w-4" />
+                <CheckCircle2 className="h-4 w-4 shrink-0" />
                 {speakNotice}
               </span>
             ) : (
@@ -446,9 +511,10 @@ export default function IeltsStudioPage() {
             <button
               type="button"
               onClick={saveSpeaking}
-              className="min-h-[42px] rounded-xl bg-[var(--text-primary)] px-5 py-2 text-sm font-medium text-[var(--bg-canvas)]"
+              disabled={savingSpeak}
+              className="min-h-[42px] rounded-xl bg-[var(--text-primary)] px-5 py-2 text-sm font-medium text-[var(--bg-canvas)] disabled:opacity-60"
             >
-              Save Session
+              {savingSpeak ? 'Saving...' : 'Save Session'}
             </button>
           </div>
         </section>
@@ -536,10 +602,10 @@ export default function IeltsStudioPage() {
             <button
               type="button"
               onClick={saveEssay}
-              disabled={!essay.trim()}
+              disabled={savingWrite || !essay.trim()}
               className="min-h-[42px] rounded-xl bg-[var(--accent-primary)] px-5 py-2 text-sm font-medium text-[var(--accent-contrast)] disabled:opacity-50"
             >
-              Save Essay
+              {savingWrite ? 'Saving...' : 'Save Essay'}
             </button>
           </div>
 
