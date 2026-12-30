@@ -2,8 +2,15 @@
 
 import React, { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import Link from 'next/link';
-import { Play, Pause, RotateCcw, Download, ArrowRight, Volume2, RefreshCw, Shuffle, Smartphone } from 'lucide-react';
+import { Play, Pause, RotateCcw, Download, ArrowRight, Volume2, RefreshCw } from 'lucide-react';
 import { getLocalDateString, getSuggestedLanguageForHour, LANGUAGES } from '@/lib/languages';
+import {
+  FALLBACK_QUOTES,
+  getDynamicGreeting,
+  getUserTimezoneHour,
+  VOICE_GREETINGS,
+  WEEKDAY_LETTERS,
+} from '@/lib/greetings';
 import { useUiLang } from '@/lib/i18n';
 import { useLearningLanguages } from '@/lib/learningLanguages';
 import {
@@ -21,8 +28,7 @@ import { LanguageLedger, type DailyLogItem } from '@/components/LanguageLedger';
 import { WordOfTheVisit } from '@/components/WordOfTheVisit';
 import { SmartPlanCard } from '@/components/SmartPlanCard';
 import { VoiceSettingsPanel } from '@/components/VoiceSettingsPanel';
-import { TimePicker } from '@/components/ui/TimePicker';
-import { NumberStepper } from '@/components/ui/NumberStepper';
+import { RemindersCard } from '@/components/home/RemindersCard';
 import { createClient } from '@/lib/supabase/client';
 import type { Language, RemindersConfig, ResumeState } from '@/lib/schemas';
 
@@ -45,91 +51,6 @@ interface StudioState {
     totalCards: number;
     masteredCards: number;
   };
-}
-
-const VOICE_GREETINGS: Record<Language, string> = {
-  en: 'Good morning. Take a calm breath and speak clearly today.',
-  fr: 'Bonjour. Prenez votre temps et parlez avec clarté.',
-  de: 'Guten Abend. Sprechen Sie ruhig, klar und ohne Eile.',
-};
-
-const FALLBACK_QUOTES: Array<{ text: string; author: string }> = [
-  { text: 'Clarity is kindness. Say the simple true thing first.', author: '17Cadence' },
-  { text: 'We are what we repeatedly do. Excellence, then, is not an act, but a habit.', author: 'Will Durant' },
-  { text: 'To have another language is to possess a second soul.', author: 'Charlemagne' },
-  { text: 'Small daily improvements over time lead to lasting fluency.', author: '17Cadence' },
-  { text: 'Think in the language you speak, and words begin to find you.', author: '17Cadence' },
-];
-
-const WEEKDAY_LETTERS = ['S', 'M', 'T', 'W', 'T', 'F', 'S'];
-
-function getUserTimezoneHour(): number {
-  try {
-    const tz = Intl.DateTimeFormat().resolvedOptions().timeZone;
-    const raw = new Intl.DateTimeFormat('en-US', {
-      hour: '2-digit',
-      hour12: false,
-      timeZone: tz,
-    }).format(new Date());
-    const parsed = Number(raw);
-    return Number.isFinite(parsed) ? parsed % 24 : new Date().getHours();
-  } catch {
-    return new Date().getHours();
-  }
-}
-
-type DayPart = 'lateNight' | 'earlyMorning' | 'morning' | 'afternoon' | 'evening' | 'night';
-
-const GREETING_POOL: Record<Language, Record<DayPart, string[]>> = {
-  en: {
-    lateNight: ['Late night session', 'Quiet midnight practice', 'Burning the midnight oil', 'Still going strong'],
-    earlyMorning: ['Early morning', 'Fresh start', 'Quiet morning focus', 'Bright and early'],
-    morning: ['Good morning', 'Ready to speak clearly', 'Crisp morning session', 'Morning momentum'],
-    afternoon: ['Good afternoon', 'Midday reset', 'Steady afternoon flow', 'Keep the rhythm'],
-    evening: ['Good evening', 'Golden hour practice', 'Evening wind-down', 'Unwind and practice'],
-    night: ['Calm night session', 'Easy evening review', 'One last practice', 'Quiet night focus'],
-  },
-  fr: {
-    lateNight: ['Session nocturne', 'Calme de minuit', 'Travail de nuit', 'Toujours motivé'],
-    earlyMorning: ['Bon début de matinée', 'Nouveau départ', 'Matinée sereine', 'Tôt et concentré'],
-    morning: ['Bonjour', 'Belle matinée', 'Matinée productive', 'Prêt à pratiquer'],
-    afternoon: ['Bon après-midi', 'Pause de midi', 'Bel élan', 'Gardez le rythme'],
-    evening: ['Bonsoir', 'Session du soir', 'Fin de journée calme', 'Moment de pratique'],
-    night: ['Douce soirée', 'Dernière révision', 'Soirée tranquille', 'Calme nocturne'],
-  },
-  de: {
-    lateNight: ['Späte Lernsession', 'Ruhige Nachtstunde', 'Noch hellwach', 'Nachteulen-Session'],
-    earlyMorning: ['Früher Start', 'Frischer Morgen', 'Ruhiger Auftakt', 'Morgenfokus'],
-    morning: ['Guten Morgen', 'Bereit für heute', 'Klarer Morgen', 'Guter Start'],
-    afternoon: ['Guten Tag', 'Mittagspause nutzen', 'Bleib im Rhythmus', 'Starker Nachmittag'],
-    evening: ['Guten Abend', 'Abend-Session', 'Ruhiger Ausklang', 'Zeit zum Üben'],
-    night: ['Gute Nacht-Session', 'Letzte Wiederholung', 'Entspannter Abend', 'Stille Übungszeit'],
-  },
-};
-
-function getDaySeed(): number {
-  const now = new Date();
-  const start = new Date(now.getFullYear(), 0, 0);
-  return Math.floor((now.getTime() - start.getTime()) / 86_400_000);
-}
-
-function getDynamicGreeting(hour: number, uiLang: Language, userName: string): string {
-  const part: DayPart =
-    hour < 5
-      ? 'lateNight'
-      : hour < 9
-        ? 'earlyMorning'
-        : hour < 12
-          ? 'morning'
-          : hour < 17
-            ? 'afternoon'
-            : hour < 21
-              ? 'evening'
-              : 'night';
-  const list = GREETING_POOL[uiLang][part];
-  const phrase = list[getDaySeed() % list.length];
-  const first = userName.trim().split(/\s+/)[0];
-  return first ? `${phrase}, ${first}` : phrase;
 }
 
 export default function StudioHomePage() {
@@ -684,84 +605,24 @@ export default function StudioHomePage() {
 
       {/* Quiet Reminder Schedule & Voice Options */}
       <section className="grid gap-8 border-t border-[var(--border-subtle)] pt-8 lg:grid-cols-2">
-        {state ? (
-          <div className="space-y-4">
-            <div className="flex items-center justify-between">
-              <div>
-                <h2 className="text-sm font-semibold">{t.home.reminders}</h2>
-                <p className="text-xs text-[var(--text-secondary)]">
-                  {savedNotice || t.home.remindersSub}
-                </p>
-              </div>
-              <div className="flex flex-wrap gap-2">
-                <button
-                  type="button"
-                  onClick={handleShuffleReminders}
-                  className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-1.5 text-xs font-medium backdrop-blur-md"
-                >
-                  <Shuffle className="h-3.5 w-3.5" />
-                  <span>Shuffle Plan</span>
-                </button>
-                {state.reminders.notificationsEnabled && (
-                  <button
-                    type="button"
-                    onClick={handleTestNotification}
-                    className="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-1.5 text-xs font-medium backdrop-blur-md"
-                  >
-                    Preview Alert
-                  </button>
-                )}
-                <button
-                  type="button"
-                  onClick={enableBrowserNotifications}
-                  className="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-1.5 text-xs font-medium backdrop-blur-md"
-                >
-                  {state.reminders.notificationsEnabled ? t.home.alertsOn : t.home.enableAlerts}
-                </button>
-              </div>
-            </div>
-
-            <div className="grid gap-3 grid-cols-2 sm:grid-cols-4">
-              {learningLanguages.map((code) => (
-                <div key={code} className="flex flex-col gap-1 text-xs text-[var(--text-secondary)]">
-                  <span>{LANGUAGES[code].name}</span>
-                  <TimePicker
-                    ariaLabel={`${LANGUAGES[code].name} reminder time`}
-                    value={state.reminders[code]}
-                    onChange={(val) => saveReminders({ ...state.reminders, [code]: val })}
-                  />
-                </div>
-              ))}
-              <div className="flex flex-col gap-1 text-xs text-[var(--text-secondary)]">
-                <span>Goal (min)</span>
-                <NumberStepper
-                  ariaLabel="daily goal minutes"
-                  value={state.reminders.dailyTargetMinutes}
-                  min={5}
-                  max={180}
-                  step={5}
-                  onChange={(val) => {
-                    setTargetMinutes(val);
-                    saveReminders({ ...state.reminders, dailyTargetMinutes: val });
-                  }}
-                />
-              </div>
-            </div>
-
-            <div className="flex items-start gap-2.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3.5 py-2.5 text-xs text-[var(--text-secondary)]">
-              <Smartphone className="mt-0.5 h-4 w-4 shrink-0 text-[var(--accent-primary)]" />
-              <span>
-                <strong className="font-medium text-[var(--text-primary)]">Phone App (PWA):</strong>{' '}
-                On iPhone, open in Safari → Share → <strong>Add to Home Screen</strong>. On Android, open in Chrome → Menu → <strong>Install app</strong> for full-screen mode &amp; native alerts.
-              </span>
-            </div>
-          </div>
-        ) : (
-          <div
-            aria-hidden="true"
-            className="h-44 animate-pulse rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)]"
-          />
-        )}
+        <RemindersCard
+          reminders={state?.reminders ?? null}
+          languages={learningLanguages}
+          title={t.home.reminders}
+          subtitle={t.home.remindersSub}
+          savedNotice={savedNotice}
+          alertsOnLabel={t.home.alertsOn}
+          enableAlertsLabel={t.home.enableAlerts}
+          onShuffle={handleShuffleReminders}
+          onPreview={handleTestNotification}
+          onToggleAlerts={enableBrowserNotifications}
+          onSaveReminders={saveReminders}
+          onGoalChange={(val) => {
+            if (!state) return;
+            setTargetMinutes(val);
+            saveReminders({ ...state.reminders, dailyTargetMinutes: val });
+          }}
+        />
 
         <VoiceSettingsPanel
           mounted={mounted}

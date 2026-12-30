@@ -1,0 +1,120 @@
+'use client';
+
+import React, { useState } from 'react';
+import Link from 'next/link';
+import { MoreHorizontal, Settings, X } from 'lucide-react';
+import type { NavItemConfig } from './DesktopNav';
+
+export function MobileNav({
+  pathname,
+  primaryTabs,
+  moreItems,
+  onOpenSettings,
+}: {
+  pathname: string;
+  primaryTabs: readonly NavItemConfig[];
+  moreItems: readonly NavItemConfig[];
+  onOpenSettings: () => void;
+}) {
+  const [moreOpen, setMoreOpen] = useState(false);
+
+  return (
+    <>
+      <nav
+        aria-label="Mobile"
+        className="print:hidden fixed inset-x-0 bottom-0 z-40 grid grid-cols-5 md:hidden border-t border-[var(--border-subtle)] bg-[var(--bg-surface)]/95 backdrop-blur-xl pb-[env(safe-area-inset-bottom)]"
+      >
+        {primaryTabs.map((item) => {
+          const Icon = item.icon;
+          const active = pathname === item.href;
+          return (
+            <Link
+              key={item.href}
+              href={item.href}
+              className={`flex min-h-[56px] flex-col items-center justify-center gap-1 py-1.5 text-[10px] font-medium whitespace-nowrap ${
+                active
+                  ? 'text-[var(--accent-primary)]'
+                  : 'text-[var(--text-secondary)]'
+              }`}
+            >
+              <Icon className="h-4 w-4" />
+              <span>{item.label}</span>
+            </Link>
+          );
+        })}
+        <button
+          type="button"
+          onClick={() => setMoreOpen(true)}
+          className={`flex min-h-[56px] flex-col items-center justify-center gap-1 py-1.5 text-[10px] font-medium whitespace-nowrap ${
+            moreOpen || moreItems.some((i) => i.href === pathname)
+              ? 'text-[var(--accent-primary)]'
+              : 'text-[var(--text-secondary)]'
+          }`}
+        >
+          <MoreHorizontal className="h-4 w-4" />
+          <span>More</span>
+        </button>
+      </nav>
+
+      {moreOpen && (
+        <div
+          className="fixed inset-0 z-50 flex items-end md:hidden"
+          role="dialog"
+          aria-modal="true"
+          aria-label="More navigation"
+        >
+          <div
+            aria-hidden="true"
+            onClick={() => setMoreOpen(false)}
+            className="fixed inset-0 bg-black/45 backdrop-blur-sm"
+          />
+          <div className="relative z-10 w-full rounded-t-3xl border-t border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-5 pt-4 pb-[calc(1.5rem+env(safe-area-inset-bottom))] shadow-[var(--shadow-elevated)] space-y-4">
+            <div className="flex items-center justify-between">
+              <h2 className="font-editorial text-2xl font-normal">More</h2>
+              <button
+                type="button"
+                aria-label="Close menu"
+                onClick={() => setMoreOpen(false)}
+                className="flex h-9 w-9 items-center justify-center rounded-lg text-[var(--text-secondary)] hover:bg-[var(--bg-elevated)]"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+            <div className="grid grid-cols-2 gap-2.5">
+              {moreItems.map((item) => {
+                const Icon = item.icon;
+                const active = pathname === item.href;
+                return (
+                  <Link
+                    key={item.href}
+                    href={item.href}
+                    onClick={() => setMoreOpen(false)}
+                    className={`flex min-h-[48px] items-center gap-3 rounded-xl border px-3.5 py-2.5 text-sm font-medium ${
+                      active
+                        ? 'border-[var(--accent-primary)]/40 bg-[var(--accent-primary-soft)] text-[var(--accent-primary)]'
+                        : 'border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-primary)]'
+                    }`}
+                  >
+                    <Icon className="h-4 w-4 shrink-0" />
+                    <span>{item.label}</span>
+                  </Link>
+                );
+              })}
+              <button
+                type="button"
+                onClick={() => {
+                  setMoreOpen(false);
+                  onOpenSettings();
+                }}
+                className="col-span-2 flex min-h-[48px] items-center gap-3 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3.5 py-2.5 text-sm font-medium text-[var(--text-primary)]"
+              >
+                <Settings className="h-4 w-4 shrink-0 text-[var(--accent-primary)]" />
+                <span>Studio Settings &amp; Study Plan</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+    </>
+  );
+}
