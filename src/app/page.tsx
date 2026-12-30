@@ -57,15 +57,18 @@ function getDynamicGreeting(hour: number, uiLang: Language, userName: string): s
   const first = userName.trim().split(/\s+/)[0];
   const suffix = first ? `, ${first}` : '';
   if (uiLang === 'fr') {
+    if (hour < 5) return `Session nocturne${suffix}`;
     if (hour < 12) return `Bonjour${suffix}`;
     if (hour < 18) return `Bon après-midi${suffix}`;
     return `Bonsoir${suffix}`;
   }
   if (uiLang === 'de') {
+    if (hour < 5) return `Späte Lernsession${suffix}`;
     if (hour < 12) return `Guten Morgen${suffix}`;
     if (hour < 18) return `Guten Tag${suffix}`;
     return `Guten Abend${suffix}`;
   }
+  if (hour < 5) return `Late night session${suffix}`;
   if (hour < 12) return `Good morning${suffix}`;
   if (hour < 18) return `Good afternoon${suffix}`;
   return `Good evening${suffix}`;
@@ -317,17 +320,23 @@ export default function StudioHomePage() {
   const dailyGoalTotal = targetMinutes * 3;
   const overallDailyPct = Math.min(100, Math.round((todayTotalMinutes / Math.max(1, dailyGoalTotal)) * 100));
 
+  const todayStr = getLocalDateString();
   const last14Days = Array.from({ length: 14 }, (_, idx) => {
     const d = new Date();
     d.setDate(d.getDate() - (13 - idx));
     const dateStr = getLocalDateString(d);
-    const dayDone = recentLogs.some(
+    const matching = recentLogs.filter((r) => r.date === dateStr);
+    const mins = Math.round(
+      matching.reduce((sum, r) => sum + r.seconds_practiced, 0) / 60
+    );
+    const dayDone = matching.some(
       (r) =>
-        r.date === dateStr &&
-        (r.seconds_practiced > 0 || r.speaking_done === 1 || r.writing_done === 1 || r.thought_done === 1)
+        r.seconds_practiced > 0 || r.speaking_done === 1 || r.writing_done === 1 || r.thought_done === 1
     );
     return {
       dateStr,
+      mins,
+      isToday: dateStr === todayStr,
       label: WEEKDAY_LETTERS[d.getDay()],
       active: dayDone,
     };
@@ -376,8 +385,9 @@ export default function StudioHomePage() {
               <button
                 type="button"
                 onClick={() => speakText(dailyQuote.text, 'en')}
-                aria-label="Hear daily quote"
-                className="shrink-0 p-1 text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+                aria-label="Listen to daily quote"
+                title="Listen to quote"
+                className="shrink-0 rounded-md p-1 text-[var(--text-secondary)] transition-colors hover:bg-[var(--bg-elevated)] hover:text-[var(--text-primary)]"
               >
                 <Volume2 className="h-3.5 w-3.5" />
               </button>
@@ -499,13 +509,23 @@ export default function StudioHomePage() {
             </div>
             <div className="grid grid-cols-14 gap-1.5">
               {last14Days.map((d) => (
-                <div key={d.dateStr} className="flex flex-col items-center gap-1" title={d.dateStr}>
+                <div
+                  key={d.dateStr}
+                  className="flex flex-col items-center gap-1"
+                  title={`${d.dateStr} • ${d.mins} min${d.isToday ? ' (Today)' : ''}`}
+                >
                   <div
-                    className={`h-8 w-full rounded-md ${
+                    className={`h-8 w-full rounded-md transition-colors ${
                       d.active ? 'bg-[var(--accent-primary)]' : 'bg-[var(--bg-elevated)]'
-                    }`}
+                    } ${d.isToday ? 'ring-1 ring-[var(--accent-primary)]/70' : ''}`}
                   />
-                  <span className="text-[10px] text-[var(--text-secondary)]">{d.label}</span>
+                  <span
+                    className={`text-[10px] ${
+                      d.isToday ? 'font-semibold text-[var(--accent-primary)]' : 'text-[var(--text-secondary)]'
+                    }`}
+                  >
+                    {d.label}
+                  </span>
                 </div>
               ))}
             </div>
