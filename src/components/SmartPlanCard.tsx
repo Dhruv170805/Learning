@@ -33,8 +33,10 @@ const TIME_OPTIONS = [15, 30, 45, 60];
 
 export function SmartPlanCard({
   onPlanUpdated,
+  defaultOpen = false,
 }: {
   onPlanUpdated?: (perLangMinutes: number) => void;
+  defaultOpen?: boolean;
 }) {
   const [plan, setPlan] = useState<SmartPlan | null>(null);
   const [cadence, setCadence] = useState<'daily' | 'weekly'>('daily');
@@ -92,7 +94,10 @@ export function SmartPlanCard({
   if (!plan) return null;
 
   return (
-    <details className="group rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6 shadow-[var(--shadow-surface)] backdrop-blur-xl">
+    <details
+      open={defaultOpen}
+      className="group rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6 shadow-[var(--shadow-surface)] backdrop-blur-xl"
+    >
       <summary className="flex cursor-pointer list-none flex-wrap items-center justify-between gap-3">
         <div className="space-y-1">
           <div className="flex items-center gap-2 text-xs font-medium text-[var(--accent-primary)]">

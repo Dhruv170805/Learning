@@ -110,7 +110,7 @@ export default function SettingsPage() {
         </p>
       </section>
 
-      <SmartPlanCard />
+      <SmartPlanCard defaultOpen />
 
       <form
         onSubmit={handleSave}
