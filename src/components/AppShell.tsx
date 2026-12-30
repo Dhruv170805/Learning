@@ -21,7 +21,7 @@ import {
 import { LANGUAGES } from '@/lib/languages';
 import { UiLangProvider, useUiLang } from '@/lib/i18n';
 import { VERSION_LABEL } from '@/lib/version';
-import { sendNativeNotification } from '@/lib/notifications';
+import { buildProgressReminderBody, sendNativeNotification } from '@/lib/notifications';
 import { BrandLogo } from '@/components/BrandLogo';
 import type { Language, RemindersConfig } from '@/lib/schemas';
 
@@ -32,8 +32,19 @@ function ShellInner({ children }: { children: React.ReactNode }) {
   const { uiLang, setUiLang, t } = useUiLang();
   const [dark, setDark] = useState(false);
   const [now, setNow] = useState<Date | null>(null);
-  const [dueBanner, setDueBanner] = useState<Language | null>(null);
+  const [dueBanner, setDueBanner] = useState<{ lang: Language; body: string } | null>(null);
   const [reminders, setReminders] = useState<RemindersConfig | null>(null);
+  const [progressSnapshot, setProgressSnapshot] = useState<{
+    streakDays: number;
+    todayLogs: Array<{
+      lang: Language;
+      seconds_practiced: number;
+      speaking_done: number;
+      clarity_done: number;
+      thought_done: number;
+      writing_done: number;
+    }>;
+  } | null>(null);
 
   const navItems = [
     { href: '/', label: t.nav.today, icon: LayoutDashboard },
@@ -73,11 +84,25 @@ function ShellInner({ children }: { children: React.ReactNode }) {
           const key = `notified-${hhmm}-${lang}`;
           if (!sessionStorage.getItem(key)) {
             sessionStorage.setItem(key, '1');
-            setDueBanner(lang);
+            const log = progressSnapshot?.todayLogs.find((r) => r.lang === lang);
+            const mins = Math.round((log?.seconds_practiced ?? 0) / 60);
+            const checksDone =
+              (log?.speaking_done ?? 0) +
+              (log?.clarity_done ?? 0) +
+              (log?.thought_done ?? 0) +
+              (log?.writing_done ?? 0);
+            const body = buildProgressReminderBody({
+              blockLabel: LANGUAGES[lang].blockLabel,
+              mins,
+              targetMinutes: reminders.dailyTargetMinutes,
+              checksDone,
+              streakDays: progressSnapshot?.streakDays ?? 0,
+            });
+            setDueBanner({ lang, body });
             if (reminders.notificationsEnabled) {
               sendNativeNotification(
                 `${LANGUAGES[lang].name} Practice Time`,
-                `Time for your ${LANGUAGES[lang].blockLabel} (speaking, thinking & writing).`,
+                body,
                 '/speak'
               ).catch(() => {});
             }
@@ -91,7 +116,7 @@ function ShellInner({ children }: { children: React.ReactNode }) {
       clearTimeout(init);
       clearInterval(id);
     };
-  }, [reminders]);
+  }, [reminders, progressSnapshot]);
 
   useEffect(() => {
     if (isAuthPage) return;
@@ -99,6 +124,12 @@ function ShellInner({ children }: { children: React.ReactNode }) {
       .then((r) => (r.ok ? r.json() : null))
       .then((data) => {
         if (data?.reminders) setReminders(data.reminders);
+        if (data?.todayLogs) {
+          setProgressSnapshot({
+            streakDays: data.streakDays ?? 0,
+            todayLogs: data.todayLogs,
+          });
+        }
       })
       .catch(() => {});
 
@@ -233,7 +264,7 @@ function ShellInner({ children }: { children: React.ReactNode }) {
               <div className="flex items-center gap-2.5">
                 <Bell className="h-4 w-4 text-[var(--accent-primary)] shrink-0" />
                 <span>
-                  Time for your <strong>{LANGUAGES[dueBanner].name}</strong> session.
+                  Time for <strong>{LANGUAGES[dueBanner.lang].name}</strong> — {dueBanner.body}
                 </span>
               </div>
               <div className="flex items-center gap-2">

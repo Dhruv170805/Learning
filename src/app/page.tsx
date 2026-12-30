@@ -2,7 +2,7 @@
 
 import React, { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import Link from 'next/link';
-import { Play, Pause, RotateCcw, Download, ArrowRight, Volume2 } from 'lucide-react';
+import { Play, Pause, RotateCcw, Download, ArrowRight, Volume2, Shuffle, Smartphone } from 'lucide-react';
 import { getLocalDateString, getSuggestedLanguageForHour, LANGUAGES } from '@/lib/languages';
 import { useUiLang } from '@/lib/i18n';
 import {
@@ -13,6 +13,8 @@ import {
   type VoicePrefsMap,
 } from '@/lib/speech';
 import {
+  buildProgressReminderBody,
+  generatePlanRandomTimes,
   requestNativeNotificationPermission,
   sendNativeNotification,
 } from '@/lib/notifications';
@@ -264,14 +266,37 @@ export default function StudioHomePage() {
     await saveReminders({ ...state.reminders, notificationsEnabled: false });
   };
 
+  const handleShuffleReminders = async () => {
+    if (!state) return;
+    const times = generatePlanRandomTimes();
+    await saveReminders({ ...state.reminders, ...times });
+    setSavedNotice(`Plan shuffled: EN ${times.en} • FR ${times.fr} • DE ${times.de}`);
+    setTimeout(() => setSavedNotice(''), 4000);
+  };
+
   const handleTestNotification = async () => {
+    const langs: Language[] = ['en', 'fr', 'de'];
+    const focusLang = langs.reduce((best, code) =>
+      logMap[code].seconds_practiced < logMap[best].seconds_practiced ? code : best
+    );
+    const log = logMap[focusLang];
+    const mins = Math.round(log.seconds_practiced / 60);
+    const checksDone =
+      log.speaking_done + log.clarity_done + log.thought_done + log.writing_done;
+    const body = buildProgressReminderBody({
+      blockLabel: LANGUAGES[focusLang].blockLabel,
+      mins,
+      targetMinutes,
+      checksDone,
+      streakDays: state?.streakDays ?? 0,
+    });
     const res = await sendNativeNotification(
-      '17Cadence Test Alert',
-      'Your OS-native reminder notification is working.',
+      `${LANGUAGES[focusLang].name} Reminder`,
+      body,
       '/speak'
     );
-    setSavedNotice(res.ok ? 'Test notification sent!' : (res.reason ?? 'Could not send alert.'));
-    setTimeout(() => setSavedNotice(''), 3000);
+    setSavedNotice(res.ok ? `Sent: ${body}` : (res.reason ?? 'Could not send alert.'));
+    setTimeout(() => setSavedNotice(''), 4000);
   };
 
   const logMap: Record<Language, DailyLogItem> = {
@@ -508,13 +533,21 @@ export default function StudioHomePage() {
                 </p>
               </div>
               <div className="flex flex-wrap gap-2">
+                <button
+                  type="button"
+                  onClick={handleShuffleReminders}
+                  className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-1.5 text-xs font-medium backdrop-blur-md"
+                >
+                  <Shuffle className="h-3.5 w-3.5" />
+                  <span>Shuffle Plan</span>
+                </button>
                 {state.reminders.notificationsEnabled && (
                   <button
                     type="button"
                     onClick={handleTestNotification}
                     className="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-1.5 text-xs font-medium backdrop-blur-md"
                   >
-                    Test Alert
+                    Preview Alert
                   </button>
                 )}
                 <button
@@ -550,9 +583,17 @@ export default function StudioHomePage() {
                     setTargetMinutes(val);
                     saveReminders({ ...state.reminders, dailyTargetMinutes: val });
                   }}
-                  className="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2.5 py-2 text-sm text-[var(--text-primary)] backdrop-blur-md"
+                  className="min-h-[40px] rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2.5 py-2 text-sm text-[var(--text-primary)] backdrop-blur-md"
                 />
               </label>
+            </div>
+
+            <div className="flex items-start gap-2.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3.5 py-2.5 text-xs text-[var(--text-secondary)]">
+              <Smartphone className="mt-0.5 h-4 w-4 shrink-0 text-[var(--accent-primary)]" />
+              <span>
+                <strong className="font-medium text-[var(--text-primary)]">Phone App (PWA):</strong>{' '}
+                On iPhone, open in Safari → Share → <strong>Add to Home Screen</strong>. On Android, open in Chrome → Menu → <strong>Install app</strong> for full-screen mode &amp; native alerts.
+              </span>
             </div>
           </div>
         )}

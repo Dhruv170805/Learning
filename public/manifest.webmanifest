@@ -1,12 +1,15 @@
 {
+  "id": "/",
   "name": "17Cadence — Personal Trilingual Studio",
   "short_name": "17Cadence",
   "description": "Private daily studio for speaking clearly, thinking directly, and writing in English, French, and German.",
   "start_url": "/",
+  "scope": "/",
   "display": "standalone",
   "background_color": "#f6f8f7",
   "theme_color": "#0f766e",
   "orientation": "portrait-primary",
+  "categories": ["education", "productivity"],
   "icons": [
     {
       "src": "/icons/icon-192.png",
@@ -20,5 +23,10 @@
       "type": "image/png",
       "purpose": "any maskable"
     }
+  ],
+  "shortcuts": [
+    { "name": "Speak", "url": "/speak", "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192" }] },
+    { "name": "IELTS Studio", "url": "/ielts", "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192" }] },
+    { "name": "Daily Reading", "url": "/news", "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192" }] }
   ]
 }
