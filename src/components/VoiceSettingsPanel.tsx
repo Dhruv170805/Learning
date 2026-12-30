@@ -9,6 +9,8 @@ import {
   type VoicePrefsMap,
 } from '@/lib/speech';
 import type { Language } from '@/lib/schemas';
+import { Select } from '@/components/ui/Select';
+import { Slider } from '@/components/ui/Slider';
 
 interface VoiceSettingsPanelProps {
   mounted: boolean;
@@ -64,51 +66,46 @@ export function VoiceSettingsPanel({
                 </button>
               </div>
 
-              <select
-                aria-label={`${LANGUAGES[code].name} voice`}
+              <Select
+                compact
+                ariaLabel={`${LANGUAGES[code].name} voice`}
                 value={pref.voiceURI}
-                onChange={(e) => onUpdatePref(code, { voiceURI: e.target.value })}
-                className="w-full rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-2 py-1.5 text-xs text-[var(--text-primary)]"
-              >
-                <option value="">Auto (Sweet Female)</option>
-                {voices.map((v) => (
-                  <option key={v.voiceURI} value={v.voiceURI}>
-                    {v.name}
-                  </option>
-                ))}
-              </select>
+                onChange={(val) => onUpdatePref(code, { voiceURI: val })}
+                options={[
+                  { value: '', label: 'Auto (Sweet Female)' },
+                  ...voices.map((v) => ({ value: v.voiceURI, label: v.name })),
+                ]}
+              />
 
-              <label className="block text-[11px] text-[var(--text-secondary)]">
+              <div className="flex flex-col gap-1.5 text-[11px] text-[var(--text-secondary)]">
                 <span className="flex justify-between">
                   <span>Speed</span>
                   <output className="tabular-nums">{pref.rate.toFixed(2)}x</output>
                 </span>
-                <input
-                  type="range"
+                <Slider
+                  ariaLabel={`${LANGUAGES[code].name} speech speed`}
                   min={0.7}
                   max={1.2}
                   step={0.05}
                   value={pref.rate}
-                  onChange={(e) => onUpdatePref(code, { rate: Number(e.target.value) })}
-                  className="w-full accent-[var(--accent-primary)]"
+                  onChange={(val) => onUpdatePref(code, { rate: val })}
                 />
-              </label>
+              </div>
 
-              <label className="block text-[11px] text-[var(--text-secondary)]">
+              <div className="flex flex-col gap-1.5 text-[11px] text-[var(--text-secondary)]">
                 <span className="flex justify-between">
                   <span>Pitch</span>
                   <output className="tabular-nums">{pref.pitch.toFixed(2)}</output>
                 </span>
-                <input
-                  type="range"
+                <Slider
+                  ariaLabel={`${LANGUAGES[code].name} speech pitch`}
                   min={0.85}
                   max={1.25}
                   step={0.02}
                   value={pref.pitch}
-                  onChange={(e) => onUpdatePref(code, { pitch: Number(e.target.value) })}
-                  className="w-full accent-[var(--accent-primary)]"
+                  onChange={(val) => onUpdatePref(code, { pitch: val })}
                 />
-              </label>
+              </div>
             </div>
           );
         })}

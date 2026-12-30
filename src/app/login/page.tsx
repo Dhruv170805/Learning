@@ -2,8 +2,10 @@
 
 import React, { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { Lock, Mail, User, Calendar, ArrowRight, ArrowLeft, CheckCircle2, AlertCircle } from 'lucide-react';
+import { Lock, Mail, User, ArrowRight, ArrowLeft, CheckCircle2, AlertCircle } from 'lucide-react';
 import { BrandLogo } from '@/components/BrandLogo';
+import { DatePicker } from '@/components/ui/DatePicker';
+import { Checkbox } from '@/components/ui/Checkbox';
 import { VERSION_LABEL } from '@/lib/version';
 import { createClient } from '@/lib/supabase/client';
 
@@ -153,18 +155,15 @@ export default function LoginPage() {
                 </div>
               </label>
 
-              <label className="flex flex-col gap-2 text-xs font-medium text-[var(--text-secondary)]">
+              <div className="flex flex-col gap-2 text-xs font-medium text-[var(--text-secondary)]">
                 <span>Date of Birth (Optional)</span>
-                <div className="relative">
-                  <Calendar className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--text-secondary)]" />
-                  <input
-                    type="date"
-                    value={dob}
-                    onChange={(e) => setDob(e.target.value)}
-                    className="min-h-[44px] w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] py-2.5 pl-10 pr-4 text-sm text-[var(--text-primary)]"
-                  />
-                </div>
-              </label>
+                <DatePicker
+                  ariaLabel="Date of birth"
+                  value={dob}
+                  onChange={setDob}
+                  placeholder="Select date of birth"
+                />
+              </div>
             </>
           )}
 
@@ -216,15 +215,11 @@ export default function LoginPage() {
           )}
 
           {mode === 'signin' && (
-            <label className="flex min-h-[32px] items-center gap-2 py-1 text-xs text-[var(--text-secondary)] cursor-pointer select-none">
-              <input
-                type="checkbox"
-                checked={rememberMe}
-                onChange={(e) => setRememberMe(e.target.checked)}
-                className="h-4 w-4 rounded accent-[var(--accent-primary)]"
-              />
-              <span>Remember my email</span>
-            </label>
+            <Checkbox
+              checked={rememberMe}
+              onChange={setRememberMe}
+              label="Remember my email"
+            />
           )}
 
           {error && (

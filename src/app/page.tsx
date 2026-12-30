@@ -18,6 +18,7 @@ import {
 } from '@/lib/notifications';
 import { LanguageLedger, type DailyLogItem } from '@/components/LanguageLedger';
 import { VoiceSettingsPanel } from '@/components/VoiceSettingsPanel';
+import { TimePicker } from '@/components/ui/TimePicker';
 import { createClient } from '@/lib/supabase/client';
 import type { Language, RemindersConfig, ResumeState } from '@/lib/schemas';
 
@@ -528,15 +529,14 @@ export default function StudioHomePage() {
 
             <div className="grid gap-3 grid-cols-2 sm:grid-cols-4">
               {(['en', 'fr', 'de'] as Language[]).map((code) => (
-                <label key={code} className="flex flex-col gap-1 text-xs text-[var(--text-secondary)]">
+                <div key={code} className="flex flex-col gap-1 text-xs text-[var(--text-secondary)]">
                   <span>{LANGUAGES[code].name}</span>
-                  <input
-                    type="time"
+                  <TimePicker
+                    ariaLabel={`${LANGUAGES[code].name} reminder time`}
                     value={state.reminders[code]}
-                    onChange={(e) => saveReminders({ ...state.reminders, [code]: e.target.value })}
-                    className="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2.5 py-2 text-sm text-[var(--text-primary)] backdrop-blur-md"
+                    onChange={(val) => saveReminders({ ...state.reminders, [code]: val })}
                   />
-                </label>
+                </div>
               ))}
               <label className="flex flex-col gap-1 text-xs text-[var(--text-secondary)]">
                 <span>Goal (min)</span>

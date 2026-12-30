@@ -5,6 +5,7 @@ import { Volume2, Eye, Plus, RefreshCw, CheckCircle2 } from 'lucide-react';
 import { getLocalDateString, LANGUAGES } from '@/lib/languages';
 import { INNER_NARRATION_PROMPTS } from '@/lib/seed';
 import { speakText } from '@/lib/speech';
+import { Select } from '@/components/ui/Select';
 import type { Gender, Language } from '@/lib/schemas';
 
 interface SrsCardRow {
@@ -171,18 +172,19 @@ export default function ThinkTrainerPage() {
               placeholder="Target phrase"
               className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3.5 py-2.5 text-sm"
             />
-            <select
+            <Select
+              ariaLabel="Grammatical gender article"
               value={gender}
-              onChange={(e) => setGender(e.target.value as Gender)}
-              className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3.5 py-2.5 text-sm"
-            >
-              <option value="none">No article</option>
-              <option value="le">le</option>
-              <option value="la">la</option>
-              <option value="der">der</option>
-              <option value="die">die</option>
-              <option value="das">das</option>
-            </select>
+              onChange={(val) => setGender(val as Gender)}
+              options={[
+                { value: 'none', label: 'No article' },
+                { value: 'le', label: 'le' },
+                { value: 'la', label: 'la' },
+                { value: 'der', label: 'der' },
+                { value: 'die', label: 'die' },
+                { value: 'das', label: 'das' },
+              ]}
+            />
             <input
               type="text"
               value={clarityTip}
