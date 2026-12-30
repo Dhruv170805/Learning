@@ -17,6 +17,7 @@ export interface DailyLogItem {
 
 interface LanguageLedgerProps {
   logMap: Record<Language, DailyLogItem>;
+  languages?: Language[];
   targetMinutes: number;
   greetings: Record<Language, string>;
   labels: {
@@ -34,6 +35,7 @@ interface LanguageLedgerProps {
 
 export function LanguageLedger({
   logMap,
+  languages = ['en', 'fr', 'de'],
   targetMinutes,
   greetings,
   labels,
@@ -41,7 +43,7 @@ export function LanguageLedger({
 }: LanguageLedgerProps) {
   return (
     <div className="lg:col-span-5 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-6 py-1 shadow-[var(--shadow-surface)] backdrop-blur-2xl divide-y divide-[var(--border-subtle)]">
-      {(['en', 'fr', 'de'] as Language[]).map((code) => {
+      {languages.map((code) => {
         const meta = LANGUAGES[code];
         const log = logMap[code];
         const mins = Math.round(log.seconds_practiced / 60);

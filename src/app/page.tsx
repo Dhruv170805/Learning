@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { Play, Pause, RotateCcw, Download, ArrowRight, Volume2, RefreshCw, Shuffle, Smartphone } from 'lucide-react';
 import { getLocalDateString, getSuggestedLanguageForHour, LANGUAGES } from '@/lib/languages';
 import { useUiLang } from '@/lib/i18n';
+import { useLearningLanguages } from '@/lib/learningLanguages';
 import {
   getVoicePrefs,
   loadVoices,
@@ -17,6 +18,7 @@ import {
   sendNativeNotification,
 } from '@/lib/notifications';
 import { LanguageLedger, type DailyLogItem } from '@/components/LanguageLedger';
+import { WordOfTheVisit } from '@/components/WordOfTheVisit';
 import { VoiceSettingsPanel } from '@/components/VoiceSettingsPanel';
 import { TimePicker } from '@/components/ui/TimePicker';
 import { NumberStepper } from '@/components/ui/NumberStepper';
@@ -104,6 +106,7 @@ function getDynamicGreeting(hour: number, uiLang: Language, userName: string): s
 
 export default function StudioHomePage() {
   const { uiLang, t } = useUiLang();
+  const { learningLanguages } = useLearningLanguages();
   const [state, setState] = useState<StudioState | null>(null);
   const [userName, setUserName] = useState('');
   const [liveHour, setLiveHour] = useState(9);
@@ -371,11 +374,13 @@ export default function StudioHomePage() {
     }
   }
 
-  const totalDue = state ? state.dueByLang.en + state.dueByLang.fr + state.dueByLang.de : 0;
+  const totalDue = state
+    ? learningLanguages.reduce((sum, code) => sum + state.dueByLang[code], 0)
+    : 0;
   const todayTotalMinutes = Math.round(
-    (logMap.en.seconds_practiced + logMap.fr.seconds_practiced + logMap.de.seconds_practiced) / 60
+    learningLanguages.reduce((sum, code) => sum + logMap[code].seconds_practiced, 0) / 60
   );
-  const dailyGoalTotal = targetMinutes * 3;
+  const dailyGoalTotal = targetMinutes * learningLanguages.length;
   const overallDailyPct = Math.min(100, Math.round((todayTotalMinutes / Math.max(1, dailyGoalTotal)) * 100));
 
   const todayStr = getLocalDateString();
@@ -520,12 +525,14 @@ export default function StudioHomePage() {
         </div>
       </section>
 
+      <WordOfTheVisit learningLanguages={learningLanguages} />
+
       {/* Dimensional 7 / 5 Asymmetric Workspace Split */}
       <section className="grid gap-10 lg:grid-cols-12 lg:items-start">
         <div className="lg:col-span-7 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6 sm:p-8 shadow-[var(--shadow-surface)] backdrop-blur-2xl space-y-8">
           <div className="space-y-5">
             <div className="flex items-center gap-6">
-              {(['en', 'fr', 'de'] as Language[]).map((code) => (
+              {learningLanguages.map((code) => (
                 <button
                   key={code}
                   type="button"
@@ -606,6 +613,7 @@ export default function StudioHomePage() {
 
         <LanguageLedger
           logMap={logMap}
+          languages={learningLanguages}
           targetMinutes={targetMinutes}
           greetings={VOICE_GREETINGS}
           labels={t.home.checklist}
@@ -653,7 +661,7 @@ export default function StudioHomePage() {
             </div>
 
             <div className="grid gap-3 grid-cols-2 sm:grid-cols-4">
-              {(['en', 'fr', 'de'] as Language[]).map((code) => (
+              {learningLanguages.map((code) => (
                 <div key={code} className="flex flex-col gap-1 text-xs text-[var(--text-secondary)]">
                   <span>{LANGUAGES[code].name}</span>
                   <TimePicker
@@ -693,6 +701,7 @@ export default function StudioHomePage() {
           mounted={mounted}
           voicesTick={voicesTick}
           voicePrefs={voicePrefs}
+          languages={learningLanguages}
           greetings={VOICE_GREETINGS}
           title={t.home.voiceOptions}
           subtitle={t.home.voiceSub}

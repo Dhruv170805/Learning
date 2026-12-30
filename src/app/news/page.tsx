@@ -12,6 +12,7 @@ import {
 } from 'lucide-react';
 import { normalizeToken } from '@/lib/dictionary';
 import { getLocalDateString, LANGUAGES } from '@/lib/languages';
+import { useLearningLanguages } from '@/lib/learningLanguages';
 import { speakText } from '@/lib/speech';
 import type { Gender, Language } from '@/lib/schemas';
 
@@ -53,6 +54,7 @@ const SOURCES_BY_LANG: Record<Language, Array<{ id: string; label: string }>> = 
 };
 
 export default function LiveNewsPage() {
+  const { learningLanguages } = useLearningLanguages();
   const [lang, setLang] = useState<Language>('en');
   const [sourceByLang, setSourceByLang] = useState<Record<Language, string>>({
     en: 'bbc',
@@ -202,7 +204,7 @@ export default function LiveNewsPage() {
         </div>
 
         <div className="flex items-center gap-4">
-          {(['en', 'fr', 'de'] as Language[]).map((code) => (
+          {learningLanguages.map((code) => (
             <button
               key={code}
               type="button"

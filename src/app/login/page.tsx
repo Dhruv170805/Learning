@@ -8,14 +8,22 @@ import { DatePicker } from '@/components/ui/DatePicker';
 import { Checkbox } from '@/components/ui/Checkbox';
 import { VERSION_LABEL } from '@/lib/version';
 import { createClient } from '@/lib/supabase/client';
+import type { Language } from '@/lib/schemas';
 
 const REMEMBER_EMAIL_KEY = 'cadence-remember-email';
+
+const LANGUAGE_CHOICES: Array<{ code: Language; label: string }> = [
+  { code: 'en', label: 'English' },
+  { code: 'fr', label: 'Français' },
+  { code: 'de', label: 'Deutsch' },
+];
 
 export default function LoginPage() {
   const router = useRouter();
   const [mode, setMode] = useState<'signin' | 'signup' | 'forgot'>('signin');
   const [fullName, setFullName] = useState('');
   const [dob, setDob] = useState('');
+  const [selectedLanguages, setSelectedLanguages] = useState<Language[]>(['en', 'fr', 'de']);
   const [email, setEmail] = useState('');
   const [rememberMe, setRememberMe] = useState(true);
   const [password, setPassword] = useState('');
@@ -68,6 +76,10 @@ export default function LoginPage() {
           setError('Please enter your name.');
           return;
         }
+        if (selectedLanguages.length === 0) {
+          setError('Select at least one language to learn.');
+          return;
+        }
         const { error: signUpError } = await supabase.auth.signUp({
           email: cleanEmail,
           password,
@@ -75,6 +87,7 @@ export default function LoginPage() {
             emailRedirectTo: `${window.location.origin}/auth/callback`,
             data: {
               full_name: cleanName,
+              learning_languages: selectedLanguages,
               ...(dob ? { dob } : {}),
             },
           },
@@ -155,6 +168,38 @@ export default function LoginPage() {
                   />
                 </div>
               </label>
+
+              <div className="flex flex-col gap-2 text-xs font-medium text-[var(--text-secondary)]">
+                <span>Languages You Want to Learn</span>
+                <div className="grid grid-cols-3 gap-2">
+                  {LANGUAGE_CHOICES.map((choice) => {
+                    const active = selectedLanguages.includes(choice.code);
+                    return (
+                      <button
+                        key={choice.code}
+                        type="button"
+                        aria-pressed={active}
+                        onClick={() => {
+                          setSelectedLanguages((prev) => {
+                            if (prev.includes(choice.code)) {
+                              if (prev.length === 1) return prev;
+                              return prev.filter((c) => c !== choice.code);
+                            }
+                            return [...prev, choice.code];
+                          });
+                        }}
+                        className={`min-h-[40px] rounded-xl border px-2 py-2 text-xs font-medium transition-colors ${
+                          active
+                            ? 'border-[var(--accent-primary)] bg-[var(--accent-primary-soft)] text-[var(--accent-primary)]'
+                            : 'border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
+                        }`}
+                      >
+                        {choice.label}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
 
               <div className="flex flex-col gap-2 text-xs font-medium text-[var(--text-secondary)]">
                 <span>Date of Birth (Optional)</span>

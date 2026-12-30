@@ -2,11 +2,14 @@
 
 import React, { useState } from 'react';
 import { LANGUAGES } from '@/lib/languages';
+import { useLearningLanguages } from '@/lib/learningLanguages';
 import { VideoLessonsSection } from '@/components/VideoLessonsSection';
 import type { Language } from '@/lib/schemas';
 
 export default function WatchPage() {
-  const [lang, setLang] = useState<Language>('en');
+  const { learningLanguages } = useLearningLanguages();
+  const [selected, setSelected] = useState<Language>('en');
+  const lang = learningLanguages.includes(selected) ? selected : learningLanguages[0];
 
   return (
     <div className="space-y-8">
@@ -16,16 +19,16 @@ export default function WatchPage() {
             Watch &amp; Listen
           </h1>
           <p className="mt-1.5 text-sm text-[var(--text-secondary)]">
-            Free official YouTube lessons for English, French, and German. Turn on captions and shadow along.
+            Free official YouTube lessons tailored to your languages. Turn on captions and shadow along.
           </p>
         </div>
 
         <div className="flex items-center gap-5 self-start sm:self-end">
-          {(['en', 'fr', 'de'] as Language[]).map((code) => (
+          {learningLanguages.map((code) => (
             <button
               key={code}
               type="button"
-              onClick={() => setLang(code)}
+              onClick={() => setSelected(code)}
               className={`border-b-2 pb-1.5 text-sm font-medium transition-colors ${
                 lang === code
                   ? 'border-[var(--accent-primary)] text-[var(--text-primary)]'

@@ -3,6 +3,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Copy, Volume2, CheckCircle2, AlertCircle, CheckCheck } from 'lucide-react';
 import { getLocalDateString, LANGUAGES } from '@/lib/languages';
+import { useLearningLanguages } from '@/lib/learningLanguages';
 import { speakText } from '@/lib/speech';
 import type { JournalDraft, Language } from '@/lib/schemas';
 
@@ -29,6 +30,7 @@ const EMPTY_DRAFT: JournalDraft = {
 };
 
 export default function WriteStudioPage() {
+  const { learningLanguages } = useLearningLanguages();
   const [lang, setLang] = useState<Language>('en');
   const [draft, setDraft] = useState<JournalDraft>(EMPTY_DRAFT);
   const [draftsByLang, setDraftsByLang] = useState<Record<Language, JournalDraft>>({
@@ -183,7 +185,7 @@ export default function WriteStudioPage() {
           </p>
         </div>
         <div className="flex items-center gap-5">
-          {(['en', 'fr', 'de'] as Language[]).map((code) => (
+          {learningLanguages.map((code) => (
             <button
               key={code}
               type="button"

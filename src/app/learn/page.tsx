@@ -5,6 +5,7 @@ import { Volume2, Square, Download, CheckCircle2, Eye, EyeOff, Search } from 'lu
 import { CURRICULUM, LEVEL_LABELS, buildMarkdownPack, type CefrLevel } from '@/lib/curriculum';
 import { buildDictionaryCsv, normalizeToken } from '@/lib/dictionary';
 import { getLocalDateString, LANGUAGES } from '@/lib/languages';
+import { useLearningLanguages } from '@/lib/learningLanguages';
 import { pickSweetFemaleVoice, getVoicePrefs, speakText, stopSpeaking } from '@/lib/speech';
 import { WordInspectorPanel, type InspectedWord } from '@/components/WordInspectorPanel';
 import { VideoLessonsSection } from '@/components/VideoLessonsSection';
@@ -13,6 +14,7 @@ import type { Language } from '@/lib/schemas';
 const LEVELS: CefrLevel[] = ['A1', 'A2', 'B1', 'B2', 'C1'];
 
 export default function LearnCurriculumPage() {
+  const { learningLanguages } = useLearningLanguages();
   const [lang, setLang] = useState<Language>('en');
   const [level, setLevel] = useState<CefrLevel>('A1');
   const [showSubtitles, setShowSubtitles] = useState(true);
@@ -200,7 +202,7 @@ export default function LearnCurriculumPage() {
         </div>
 
         <div className="flex flex-wrap items-center gap-4">
-          {(['en', 'fr', 'de'] as Language[]).map((code) => (
+          {learningLanguages.map((code) => (
             <button
               key={code}
               type="button"

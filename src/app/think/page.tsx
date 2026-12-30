@@ -3,6 +3,7 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { Volume2, Eye, Plus, RefreshCw, CheckCircle2 } from 'lucide-react';
 import { getLocalDateString, LANGUAGES } from '@/lib/languages';
+import { useLearningLanguages } from '@/lib/learningLanguages';
 import { INNER_NARRATION_PROMPTS } from '@/lib/seed';
 import { speakText } from '@/lib/speech';
 import { Select } from '@/components/ui/Select';
@@ -19,6 +20,7 @@ interface SrsCardRow {
 }
 
 export default function ThinkTrainerPage() {
+  const { learningLanguages } = useLearningLanguages();
   const [lang, setLang] = useState<Language>('en');
   const [cards, setCards] = useState<SrsCardRow[]>([]);
   const [index, setIndex] = useState(0);
@@ -117,7 +119,7 @@ export default function ThinkTrainerPage() {
           </p>
         </div>
         <div className="flex items-center gap-5">
-          {(['en', 'fr', 'de'] as Language[]).map((code) => (
+          {learningLanguages.map((code) => (
             <button
               key={code}
               type="button"

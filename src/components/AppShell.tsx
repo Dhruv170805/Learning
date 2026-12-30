@@ -23,6 +23,7 @@ import {
 } from 'lucide-react';
 import { getLocalDateString, LANGUAGES } from '@/lib/languages';
 import { UiLangProvider, useUiLang } from '@/lib/i18n';
+import { LearningLanguagesProvider } from '@/lib/learningLanguages';
 import { VERSION_LABEL } from '@/lib/version';
 import { sendNativeNotification } from '@/lib/notifications';
 import { BrandLogo } from '@/components/BrandLogo';
@@ -439,7 +440,9 @@ function ShellInner({ children }: { children: React.ReactNode }) {
 export function AppShell({ children }: { children: React.ReactNode }) {
   return (
     <UiLangProvider>
-      <ShellInner>{children}</ShellInner>
+      <LearningLanguagesProvider>
+        <ShellInner>{children}</ShellInner>
+      </LearningLanguagesProvider>
     </UiLangProvider>
   );
 }

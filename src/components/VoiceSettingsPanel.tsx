@@ -16,6 +16,7 @@ interface VoiceSettingsPanelProps {
   mounted: boolean;
   voicesTick: number;
   voicePrefs: VoicePrefsMap;
+  languages?: Language[];
   greetings: Record<Language, string>;
   title: string;
   subtitle: string;
@@ -29,6 +30,7 @@ export function VoiceSettingsPanel({
   mounted,
   voicesTick,
   voicePrefs,
+  languages = ['en', 'fr', 'de'],
   greetings,
   title,
   subtitle,
@@ -51,7 +53,7 @@ export function VoiceSettingsPanel({
       </summary>
 
       <div className="mt-6 grid gap-6 sm:grid-cols-3">
-        {(['en', 'fr', 'de'] as Language[]).map((code) => {
+        {languages.map((code) => {
           const voices = mounted ? getVoicesForLanguage(code) : [];
           const pref = voicePrefs[code];
           return (

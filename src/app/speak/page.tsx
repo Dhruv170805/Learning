@@ -3,6 +3,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Mic, Square, Volume2, RefreshCw, CheckCircle2, Gauge } from 'lucide-react';
 import { getLocalDateString, LANGUAGES } from '@/lib/languages';
+import { useLearningLanguages } from '@/lib/learningLanguages';
 import { SPEAKING_PROMPTS } from '@/lib/seed';
 import { speakText } from '@/lib/speech';
 import type { Language } from '@/lib/schemas';
@@ -37,6 +38,7 @@ interface SpeechRecognitionLike {
 }
 
 export default function SpeakLabPage() {
+  const { learningLanguages } = useLearningLanguages();
   const [lang, setLang] = useState<Language>('en');
   const [promptIndex, setPromptIndex] = useState(0);
   const [recording, setRecording] = useState(false);
@@ -201,7 +203,7 @@ export default function SpeakLabPage() {
           </p>
         </div>
         <div className="flex items-center gap-5">
-          {(['en', 'fr', 'de'] as Language[]).map((code) => (
+          {learningLanguages.map((code) => (
             <button
               key={code}
               type="button"
