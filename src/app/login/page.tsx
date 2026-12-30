@@ -4,6 +4,7 @@ import React, { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { Lock, Mail, User, Calendar, ArrowRight, ArrowLeft, CheckCircle2, AlertCircle } from 'lucide-react';
 import { BrandLogo } from '@/components/BrandLogo';
+import { VERSION_LABEL } from '@/lib/version';
 import { createClient } from '@/lib/supabase/client';
 
 const REMEMBER_EMAIL_KEY = 'cadence-remember-email';
@@ -296,9 +297,7 @@ export default function LoginPage() {
 
       <footer className="text-center text-xs text-[var(--text-secondary)]">
         © {new Date().getFullYear()} 17.Bugs Studio •{' '}
-        <span className="font-mono-num">
-          v{process.env.NEXT_PUBLIC_APP_VERSION || '0.1.0'} · build {process.env.NEXT_PUBLIC_BUILD_NUMBER || 'local'}
-        </span>
+        <span className="font-mono-num">{VERSION_LABEL}</span>
       </footer>
     </div>
   );

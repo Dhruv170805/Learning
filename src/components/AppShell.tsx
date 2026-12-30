@@ -20,6 +20,7 @@ import {
 } from 'lucide-react';
 import { LANGUAGES } from '@/lib/languages';
 import { UiLangProvider, useUiLang } from '@/lib/i18n';
+import { VERSION_LABEL } from '@/lib/version';
 import type { Language, RemindersConfig } from '@/lib/schemas';
 
 function SeventeenCadenceLogo() {
@@ -298,9 +299,7 @@ function ShellInner({ children }: { children: React.ReactNode }) {
               <SeventeenCadenceLogo />
               <span>
                 <strong className="font-medium text-[var(--text-primary)]">17Cadence</strong> • © {new Date().getFullYear()} 17.Bugs Studio •{' '}
-                <span className="font-mono-num">
-                  v{process.env.NEXT_PUBLIC_APP_VERSION || '0.1.0'} · build {process.env.NEXT_PUBLIC_BUILD_NUMBER || 'local'}
-                </span>
+                <span className="font-mono-num">{VERSION_LABEL}</span>
               </span>
             </div>
             <div className="flex items-center gap-5">

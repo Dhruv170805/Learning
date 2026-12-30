@@ -1,15 +1,20 @@
 import type { NextConfig } from 'next';
-import { execSync } from 'node:child_process';
 import pkg from './package.json';
 
-function getBuildNumber(): string {
-  const vercelSha = process.env.VERCEL_GIT_COMMIT_SHA;
-  if (vercelSha) return vercelSha.slice(0, 7);
-  try {
-    return execSync('git rev-parse --short HEAD', { encoding: 'utf8' }).trim();
-  } catch {
-    return 'local';
-  }
+function getBuildTimestamp(): string {
+  const now = new Date();
+  const parts = new Intl.DateTimeFormat('en-GB', {
+    timeZone: 'Asia/Kolkata',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+    hour: '2-digit',
+    minute: '2-digit',
+    hour12: false,
+  }).formatToParts(now);
+
+  const get = (type: string) => parts.find((p) => p.type === type)?.value ?? '00';
+  return `${get('year')}${get('month')}${get('day')}-${get('hour')}${get('minute')}`;
 }
 
 const nextConfig: NextConfig = {
@@ -18,7 +23,7 @@ const nextConfig: NextConfig = {
   devIndicators: false,
   env: {
     NEXT_PUBLIC_APP_VERSION: pkg.version,
-    NEXT_PUBLIC_BUILD_NUMBER: getBuildNumber(),
+    NEXT_PUBLIC_BUILD_NUMBER: getBuildTimestamp(),
   },
   async headers() {
     return [
