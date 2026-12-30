@@ -31,7 +31,8 @@ const EMPTY_DRAFT: JournalDraft = {
 
 export default function WriteStudioPage() {
   const { learningLanguages } = useLearningLanguages();
-  const [lang, setLang] = useState<Language>('en');
+  const [selectedLang, setLang] = useState<Language>('en');
+  const lang = learningLanguages.includes(selectedLang) ? selectedLang : learningLanguages[0];
   const [draft, setDraft] = useState<JournalDraft>(EMPTY_DRAFT);
   const [draftsByLang, setDraftsByLang] = useState<Record<Language, JournalDraft>>({
     en: EMPTY_DRAFT,

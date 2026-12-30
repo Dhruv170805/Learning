@@ -39,7 +39,8 @@ interface SpeechRecognitionLike {
 
 export default function SpeakLabPage() {
   const { learningLanguages } = useLearningLanguages();
-  const [lang, setLang] = useState<Language>('en');
+  const [selectedLang, setLang] = useState<Language>('en');
+  const lang = learningLanguages.includes(selectedLang) ? selectedLang : learningLanguages[0];
   const [promptIndex, setPromptIndex] = useState(0);
   const [recording, setRecording] = useState(false);
   const [elapsedSec, setElapsedSec] = useState(0);

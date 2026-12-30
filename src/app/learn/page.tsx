@@ -15,7 +15,8 @@ const LEVELS: CefrLevel[] = ['A1', 'A2', 'B1', 'B2', 'C1'];
 
 export default function LearnCurriculumPage() {
   const { learningLanguages } = useLearningLanguages();
-  const [lang, setLang] = useState<Language>('en');
+  const [selectedLang, setLang] = useState<Language>('en');
+  const lang = learningLanguages.includes(selectedLang) ? selectedLang : learningLanguages[0];
   const [level, setLevel] = useState<CefrLevel>('A1');
   const [showSubtitles, setShowSubtitles] = useState(true);
   const [activeLineIdx, setActiveLineIdx] = useState<number | null>(null);

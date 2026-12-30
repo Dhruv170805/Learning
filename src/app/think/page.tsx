@@ -21,7 +21,8 @@ interface SrsCardRow {
 
 export default function ThinkTrainerPage() {
   const { learningLanguages } = useLearningLanguages();
-  const [lang, setLang] = useState<Language>('en');
+  const [selectedLang, setLang] = useState<Language>('en');
+  const lang = learningLanguages.includes(selectedLang) ? selectedLang : learningLanguages[0];
   const [cards, setCards] = useState<SrsCardRow[]>([]);
   const [index, setIndex] = useState(0);
   const [revealed, setRevealed] = useState(false);

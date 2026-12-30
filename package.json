@@ -10,7 +10,7 @@
     "build:mac": "pnpm run build && bash scripts/build-mac-app.sh",
     "lint": "eslint .",
     "check-types": "tsc --noEmit",
-    "test": "tsx src/lib/__tests__/srs.test.ts && tsx src/lib/__tests__/ielts.test.ts"
+    "test": "tsx src/lib/__tests__/srs.test.ts && tsx src/lib/__tests__/ielts.test.ts && tsx src/lib/__tests__/streak.test.ts"
   },
   "dependencies": {
     "@supabase/ssr": "^0.12.7",

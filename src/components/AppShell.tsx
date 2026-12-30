@@ -18,6 +18,7 @@ import {
   Award,
   GraduationCap,
   LogOut,
+  Settings,
   ChevronDown,
   WifiOff,
 } from 'lucide-react';
@@ -322,6 +323,18 @@ function ShellInner({ children }: { children: React.ReactNode }) {
               >
                 {dark ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
               </button>
+              <Link
+                href="/settings"
+                aria-label="Studio settings"
+                title="Settings"
+                className={`flex h-9 w-9 items-center justify-center rounded-lg hover:bg-[var(--bg-elevated)] hover:text-[var(--text-primary)] ${
+                  pathname === '/settings'
+                    ? 'bg-[var(--accent-primary-soft)] text-[var(--accent-primary)]'
+                    : 'text-[var(--text-secondary)]'
+                }`}
+              >
+                <Settings className="h-4 w-4" />
+              </Link>
               <button
                 type="button"
                 onClick={handleSignOut}

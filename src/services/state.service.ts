@@ -24,7 +24,17 @@ const DEFAULT_REMINDERS: RemindersConfig = {
   dailyTargetMinutes: 20,
 };
 
-export function computeStreak(datesWithActivity: string[], today: string): number {
+export function isWeekendDate(isoDate: string): boolean {
+  const day = new Date(`${isoDate}T12:00:00`).getDay();
+  return day === 0 || day === 6;
+}
+
+export function computeStreak(
+  datesWithActivity: string[],
+  today: string,
+  options?: { skipWeekends?: boolean }
+): number {
+  const skipWeekends = Boolean(options?.skipWeekends);
   const activeSet = new Set(datesWithActivity);
   let streak = 0;
   const cursor = new Date(`${today}T12:00:00`);
@@ -33,10 +43,12 @@ export function computeStreak(datesWithActivity: string[], today: string): numbe
     cursor.setDate(cursor.getDate() - 1);
   }
 
-  while (true) {
+  for (let guard = 0; guard < 3650; guard += 1) {
     const iso = getLocalDateString(cursor);
     if (activeSet.has(iso)) {
       streak += 1;
+      cursor.setDate(cursor.getDate() - 1);
+    } else if (skipWeekends && isWeekendDate(iso)) {
       cursor.setDate(cursor.getDate() - 1);
     } else {
       break;
@@ -137,6 +149,7 @@ export async function getStudioState(supabase: SupabaseClient, userId: string) {
 
   const [
     reminders,
+    studyPlan,
     resumeState,
     journalDrafts,
     todayLogsRes,
@@ -147,6 +160,7 @@ export async function getStudioState(supabase: SupabaseClient, userId: string) {
     bridgesCountRes,
   ] = await Promise.all([
     getUserStateValue<RemindersConfig>(supabase, userId, 'reminders', DEFAULT_REMINDERS),
+    getUserStateValue<{ cadence?: string }>(supabase, userId, 'study_plan', { cadence: 'daily' }),
     getUserStateValue<ResumeState>(supabase, userId, 'resume_state', {
       lastPath: '/',
       lastLang: 'en',
@@ -205,7 +219,9 @@ export async function getStudioState(supabase: SupabaseClient, userId: string) {
       thought_done: row.thought_done ? 1 : 0,
       writing_done: row.writing_done ? 1 : 0,
     })),
-    streakDays: computeStreak(activityDates, today),
+    streakDays: computeStreak(activityDates, today, {
+      skipWeekends: studyPlan.cadence === 'weekly',
+    }),
     dueByLang,
     totals: {
       totalSeconds,

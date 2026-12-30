@@ -55,7 +55,8 @@ const SOURCES_BY_LANG: Record<Language, Array<{ id: string; label: string }>> = 
 
 export default function LiveNewsPage() {
   const { learningLanguages } = useLearningLanguages();
-  const [lang, setLang] = useState<Language>('en');
+  const [selectedLang, setLang] = useState<Language>('en');
+  const lang = learningLanguages.includes(selectedLang) ? selectedLang : learningLanguages[0];
   const [sourceByLang, setSourceByLang] = useState<Record<Language, string>>({
     en: 'bbc',
     fr: 'france24',

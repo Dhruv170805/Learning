@@ -5,6 +5,7 @@ import type { Language, RemindersConfig } from '@/lib/schemas';
 import {
   computeStreak,
   getUserStateValue,
+  isWeekendDate,
   setUserStateValue,
 } from './state.service';
 
@@ -90,8 +91,9 @@ export async function buildServerProgressReminder(
   localDate?: string
 ): Promise<ReminderPayload> {
   const date = localDate ?? getLocalDateString();
-  const [reminders, todayLogsRes, allLogsRes] = await Promise.all([
+  const [reminders, studyPlan, todayLogsRes, allLogsRes] = await Promise.all([
     getUserStateValue<RemindersConfig>(supabase, userId, 'reminders', DEFAULT_REMINDERS),
+    getUserStateValue<{ cadence?: string }>(supabase, userId, 'study_plan', { cadence: 'daily' }),
     supabase
       .from('daily_logs')
       .select('lang, seconds_practiced, speaking_done, clarity_done, thought_done, writing_done')
@@ -108,7 +110,9 @@ export async function buildServerProgressReminder(
   const activityDates = allRows
     .filter((r) => r.seconds_practiced > 0 || r.speaking_done || r.writing_done || r.thought_done)
     .map((r) => r.date as string);
-  const streakDays = computeStreak(activityDates, date);
+  const streakDays = computeStreak(activityDates, date, {
+    skipWeekends: studyPlan.cadence === 'weekly',
+  });
 
   const byLang: Record<Language, { seconds: number; checks: number }> = {
     en: { seconds: 0, checks: 0 },
@@ -161,13 +165,18 @@ export async function checkAndClaimDueReminder(
   localDate: string,
   hhmm: string
 ): Promise<{ due: ReminderPayload | null; notificationsEnabled: boolean }> {
-  const [reminders, dispatchRaw] = await Promise.all([
+  const [reminders, studyPlan, dispatchRaw] = await Promise.all([
     getUserStateValue<RemindersConfig>(supabase, userId, 'reminders', DEFAULT_REMINDERS),
+    getUserStateValue<{ cadence?: string }>(supabase, userId, 'study_plan', { cadence: 'daily' }),
     getUserStateValue<ReminderDispatchState>(supabase, userId, 'reminder_dispatch', {
       date: localDate,
       sent: {},
     }),
   ]);
+
+  if (studyPlan.cadence === 'weekly' && isWeekendDate(localDate)) {
+    return { due: null, notificationsEnabled: reminders.notificationsEnabled };
+  }
 
   const dispatch: ReminderDispatchState =
     dispatchRaw.date === localDate ? dispatchRaw : { date: localDate, sent: {} };
