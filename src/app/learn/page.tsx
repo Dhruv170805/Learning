@@ -7,6 +7,7 @@ import { buildDictionaryCsv, normalizeToken } from '@/lib/dictionary';
 import { getLocalDateString, LANGUAGES } from '@/lib/languages';
 import { pickSweetFemaleVoice, getVoicePrefs, speakText, stopSpeaking } from '@/lib/speech';
 import { WordInspectorPanel, type InspectedWord } from '@/components/WordInspectorPanel';
+import { VideoLessonsSection } from '@/components/VideoLessonsSection';
 import type { Language } from '@/lib/schemas';
 
 const LEVELS: CefrLevel[] = ['A1', 'A2', 'B1', 'B2', 'C1'];
@@ -194,7 +195,7 @@ export default function LearnCurriculumPage() {
         <div>
           <h1 className="font-editorial text-4xl font-normal leading-[1.1] tracking-[-0.01em]">Guided Lessons</h1>
           <p className="mt-1.5 text-sm text-[var(--text-secondary)]">
-            Step-by-step phrases from basics to fluency. Tap any word to hear it and save it.
+            Step-by-step phrases, live YouTube lessons, and tap-a-word dictionary lookup.
           </p>
         </div>
 
@@ -428,6 +429,8 @@ export default function LearnCurriculumPage() {
           );
         })}
       </section>
+
+      <VideoLessonsSection lang={lang} />
     </div>
   );
 }
