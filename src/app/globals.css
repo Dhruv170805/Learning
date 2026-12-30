@@ -115,6 +115,43 @@ h3 {
   cursor: pointer;
 }
 
+@keyframes cadence-logo-breathe {
+  0%, 100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  50% {
+    transform: scale(1.06);
+    opacity: 0.92;
+  }
+}
+
+@keyframes cadence-ring-pulse {
+  0% {
+    transform: scale(0.92);
+    opacity: 0.55;
+  }
+  100% {
+    transform: scale(1.45);
+    opacity: 0;
+  }
+}
+
+.cadence-logo-breathe {
+  animation: cadence-logo-breathe 2.2s ease-in-out infinite;
+}
+
+.cadence-ring-pulse {
+  animation: cadence-ring-pulse 2.2s ease-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cadence-logo-breathe,
+  .cadence-ring-pulse {
+    animation: none;
+  }
+}
+
 @media (max-width: 640px) {
   input,
   textarea,

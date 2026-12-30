@@ -20,6 +20,7 @@ import {
 import { LanguageLedger, type DailyLogItem } from '@/components/LanguageLedger';
 import { WordOfTheVisit } from '@/components/WordOfTheVisit';
 import { SmartPlanCard } from '@/components/SmartPlanCard';
+import { BrandLoader } from '@/components/BrandLoader';
 import { VoiceSettingsPanel } from '@/components/VoiceSettingsPanel';
 import { TimePicker } from '@/components/ui/TimePicker';
 import { NumberStepper } from '@/components/ui/NumberStepper';
@@ -451,6 +452,10 @@ export default function StudioHomePage() {
     return `${m}:${s}`;
   };
 
+  if (!state) {
+    return <BrandLoader label="Preparing today’s studio..." />;
+  }
+
   return (
     <div className="space-y-8">
       <section className="flex flex-col gap-4 border-b border-[var(--border-subtle)] pb-6 sm:flex-row sm:items-end sm:justify-between">
@@ -461,7 +466,7 @@ export default function StudioHomePage() {
           >
             {dateLabel}
           </time>
-          <p className="text-sm font-medium text-[var(--accent-primary)]">
+          <p className="min-h-[20px] text-sm font-medium text-[var(--accent-primary)]">
             {mounted ? getDynamicGreeting(liveHour, uiLang, userName) : ''}
           </p>
           <h1 className="font-editorial text-4xl font-normal tracking-[-0.01em] sm:text-5xl">
