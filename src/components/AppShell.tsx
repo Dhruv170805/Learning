@@ -19,10 +19,10 @@ import {
   LogOut,
   ChevronDown,
 } from 'lucide-react';
-import { LANGUAGES } from '@/lib/languages';
+import { getLocalDateString, LANGUAGES } from '@/lib/languages';
 import { UiLangProvider, useUiLang } from '@/lib/i18n';
 import { VERSION_LABEL } from '@/lib/version';
-import { buildProgressReminderBody, sendNativeNotification } from '@/lib/notifications';
+import { sendNativeNotification } from '@/lib/notifications';
 import { BrandLogo } from '@/components/BrandLogo';
 import type { Language, RemindersConfig } from '@/lib/schemas';
 
@@ -36,18 +36,8 @@ function ShellInner({ children }: { children: React.ReactNode }) {
   const [dueBanner, setDueBanner] = useState<{ lang: Language; body: string } | null>(null);
   const [moreOpen, setMoreOpen] = useState(false);
   const moreRef = React.useRef<HTMLDivElement>(null);
+  const lastCheckedMinuteRef = React.useRef<string>('');
   const [reminders, setReminders] = useState<RemindersConfig | null>(null);
-  const [progressSnapshot, setProgressSnapshot] = useState<{
-    streakDays: number;
-    todayLogs: Array<{
-      lang: Language;
-      seconds_practiced: number;
-      speaking_done: number;
-      clarity_done: number;
-      thought_done: number;
-      writing_done: number;
-    }>;
-  } | null>(null);
 
   const navItems = [
     { href: '/', label: t.nav.today, icon: LayoutDashboard },
@@ -97,42 +87,35 @@ function ShellInner({ children }: { children: React.ReactNode }) {
   }, []);
 
   useEffect(() => {
+    if (isAuthPage) return;
     const tick = () => {
       const current = new Date();
       setNow(current);
       if (!reminders) return;
+      const date = getLocalDateString(current);
       const hhmm = `${String(current.getHours()).padStart(2, '0')}:${String(current.getMinutes()).padStart(2, '0')}`;
-      const langs: Language[] = ['en', 'fr', 'de'];
-      for (const lang of langs) {
-        if (reminders[lang] === hhmm) {
-          const key = `notified-${hhmm}-${lang}`;
-          if (!sessionStorage.getItem(key)) {
-            sessionStorage.setItem(key, '1');
-            const log = progressSnapshot?.todayLogs.find((r) => r.lang === lang);
-            const mins = Math.round((log?.seconds_practiced ?? 0) / 60);
-            const checksDone =
-              (log?.speaking_done ?? 0) +
-              (log?.clarity_done ?? 0) +
-              (log?.thought_done ?? 0) +
-              (log?.writing_done ?? 0);
-            const body = buildProgressReminderBody({
-              blockLabel: LANGUAGES[lang].blockLabel,
-              mins,
-              targetMinutes: reminders.dailyTargetMinutes,
-              checksDone,
-              streakDays: progressSnapshot?.streakDays ?? 0,
-            });
-            setDueBanner({ lang, body });
-            if (reminders.notificationsEnabled) {
-              sendNativeNotification(
-                `${LANGUAGES[lang].name} Practice Time`,
-                body,
-                '/speak'
-              ).catch(() => {});
-            }
+      const minuteKey = `${date}T${hhmm}`;
+      if (lastCheckedMinuteRef.current === minuteKey) return;
+      const matchesAny =
+        reminders.en === hhmm || reminders.fr === hhmm || reminders.de === hhmm;
+      if (!matchesAny) return;
+      lastCheckedMinuteRef.current = minuteKey;
+
+      fetch('/api/reminders', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: 'check', date, hhmm }),
+      })
+        .then((r) => (r.ok ? r.json() : null))
+        .then((data) => {
+          const due = data?.due as { lang: Language; title: string; body: string; url: string } | null;
+          if (!due) return;
+          setDueBanner({ lang: due.lang, body: due.body });
+          if (data.notificationsEnabled) {
+            sendNativeNotification(due.title, due.body, due.url).catch(() => {});
           }
-        }
-      }
+        })
+        .catch(() => {});
     };
     const init = setTimeout(tick, 0);
     const id = setInterval(tick, 1000);
@@ -140,7 +123,7 @@ function ShellInner({ children }: { children: React.ReactNode }) {
       clearTimeout(init);
       clearInterval(id);
     };
-  }, [reminders, progressSnapshot]);
+  }, [reminders, isAuthPage]);
 
   useEffect(() => {
     if (isAuthPage) return;
@@ -148,12 +131,6 @@ function ShellInner({ children }: { children: React.ReactNode }) {
       .then((r) => (r.ok ? r.json() : null))
       .then((data) => {
         if (data?.reminders) setReminders(data.reminders);
-        if (data?.todayLogs) {
-          setProgressSnapshot({
-            streakDays: data.streakDays ?? 0,
-            todayLogs: data.todayLogs,
-          });
-        }
       })
       .catch(() => {});
 

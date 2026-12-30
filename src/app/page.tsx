@@ -13,8 +13,6 @@ import {
   type VoicePrefsMap,
 } from '@/lib/speech';
 import {
-  buildProgressReminderBody,
-  generatePlanRandomTimes,
   requestNativeNotificationPermission,
   sendNativeNotification,
 } from '@/lib/notifications';
@@ -271,35 +269,42 @@ export default function StudioHomePage() {
 
   const handleShuffleReminders = async () => {
     if (!state) return;
-    const times = generatePlanRandomTimes();
-    await saveReminders({ ...state.reminders, ...times });
-    setSavedNotice(`Plan shuffled: EN ${times.en} • FR ${times.fr} • DE ${times.de}`);
-    setTimeout(() => setSavedNotice(''), 4000);
+    try {
+      const res = await fetch('/api/reminders', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: 'shuffle' }),
+      });
+      if (!res.ok) {
+        setSavedNotice('Could not shuffle plan times.');
+        return;
+      }
+      const data = await res.json();
+      const next = data.reminders as RemindersConfig;
+      setState((prev) => (prev ? { ...prev, reminders: next } : prev));
+      setSavedNotice(`Plan shuffled: EN ${next.en} • FR ${next.fr} • DE ${next.de}`);
+      setTimeout(() => setSavedNotice(''), 4000);
+    } catch {
+      setSavedNotice('Network error while shuffling plan.');
+    }
   };
 
   const handleTestNotification = async () => {
-    const langs: Language[] = ['en', 'fr', 'de'];
-    const focusLang = langs.reduce((best, code) =>
-      logMap[code].seconds_practiced < logMap[best].seconds_practiced ? code : best
-    );
-    const log = logMap[focusLang];
-    const mins = Math.round(log.seconds_practiced / 60);
-    const checksDone =
-      log.speaking_done + log.clarity_done + log.thought_done + log.writing_done;
-    const body = buildProgressReminderBody({
-      blockLabel: LANGUAGES[focusLang].blockLabel,
-      mins,
-      targetMinutes,
-      checksDone,
-      streakDays: state?.streakDays ?? 0,
-    });
-    const res = await sendNativeNotification(
-      `${LANGUAGES[focusLang].name} Reminder`,
-      body,
-      '/speak'
-    );
-    setSavedNotice(res.ok ? `Sent: ${body}` : (res.reason ?? 'Could not send alert.'));
-    setTimeout(() => setSavedNotice(''), 4000);
+    try {
+      const date = getLocalDateString();
+      const res = await fetch(`/api/reminders?date=${encodeURIComponent(date)}`);
+      if (!res.ok) {
+        setSavedNotice('Could not fetch reminder preview.');
+        return;
+      }
+      const data = await res.json();
+      const payload = data.payload as { title: string; body: string; url: string };
+      const sent = await sendNativeNotification(payload.title, payload.body, payload.url);
+      setSavedNotice(sent.ok ? `Sent: ${payload.body}` : (sent.reason ?? 'Could not send alert.'));
+      setTimeout(() => setSavedNotice(''), 4000);
+    } catch {
+      setSavedNotice('Network error while sending alert preview.');
+    }
   };
 
   const logMap: Record<Language, DailyLogItem> = {
