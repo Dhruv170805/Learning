@@ -57,11 +57,11 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="flex min-h-[100dvh] items-center justify-center px-4 py-8">
+    <div className="flex min-h-[100dvh] flex-col items-center justify-center px-4 py-8 gap-6">
       <div className="w-full max-w-md rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-8 shadow-[var(--shadow-elevated)] backdrop-blur-xl space-y-6">
         <div className="space-y-2 text-center">
           <div className="text-xs font-semibold uppercase tracking-[0.2em] text-[var(--accent-primary)]">
-            17Cadence • 17.Bugs Studio
+            17Cadence
           </div>
           <h1 className="font-editorial text-4xl font-normal tracking-[-0.01em]">
             {mode === 'signin' ? 'Welcome back' : 'Create your studio'}
@@ -165,6 +165,10 @@ export default function LoginPage() {
           )}
         </div>
       </div>
+
+      <footer className="text-center text-xs text-[var(--text-secondary)]">
+        © {new Date().getFullYear()} 17.Bugs Studio
+      </footer>
     </div>
   );
 }

@@ -43,8 +43,7 @@ function SeventeenCadenceLogo() {
           <stop offset="100%" stopColor="#34D399" />
         </linearGradient>
       </defs>
-      <rect x="2" y="2" width="60" height="60" rx="16" fill="url(#cadenceBg)" />
-      <rect x="2.75" y="2.75" width="58.5" height="58.5" rx="15.25" stroke="white" strokeOpacity="0.16" strokeWidth="1.5" />
+      <rect width="64" height="64" rx="16" fill="url(#cadenceBg)" />
       <path d="M14 14H50C52.2 14 54 15.8 54 18V42C54 44.2 52.2 46 50 46H25L16 52V46H14C11.8 46 10 44.2 10 42V18C10 15.8 11.8 14 14 14Z" fill="white" fillOpacity="0.08" stroke="white" strokeOpacity="0.24" strokeWidth="1.4" />
       <path d="M16.5 25.5L20.5 22V40" stroke="white" strokeWidth="3.6" strokeLinecap="round" strokeLinejoin="round" />
       <path d="M25.5 22H35L28.5 40" stroke="white" strokeWidth="3.6" strokeLinecap="round" strokeLinejoin="round" />
