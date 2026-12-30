@@ -8,6 +8,7 @@ import {
   type CertificateTier,
   type ProgressSnapshot,
 } from '@/lib/milestones';
+import { createClient } from '@/lib/supabase/client';
 
 function CertificateLogoMark() {
   return (
@@ -108,6 +109,18 @@ export default function AwardsPage() {
     }, 0);
 
     let active = true;
+    try {
+      const supabase = createClient();
+      supabase.auth.getUser().then(({ data }) => {
+        const metaName = data?.user?.user_metadata?.full_name;
+        if (active && !savedName && typeof metaName === 'string' && metaName.trim()) {
+          setLearnerName(metaName.trim());
+        }
+      });
+    } catch {
+      // ignore if env vars are absent during static render
+    }
+
     fetch('/api/state', { cache: 'no-store' })
       .then((r) => (r.ok ? r.json() : null))
       .then((data) => {

@@ -178,3 +178,176 @@ export function evaluateWritingTarget(wordCount: number, minWords: number) {
     progressPct,
   };
 }
+
+export interface QuizQuestion {
+  id: string;
+  question: string;
+  options: string[];
+  correctIndex: number;
+  explanation: string;
+}
+
+export interface IeltsPassageTest {
+  id: string;
+  title: string;
+  passage: string;
+  questions: QuizQuestion[];
+}
+
+export const IELTS_READING_TESTS: IeltsPassageTest[] = [
+  {
+    id: 'read-1',
+    title: 'Reading 1 • The Power of Slow Speaking',
+    passage:
+      'Many language learners assume that fluency means speaking as quickly as possible. However, communication researchers observe that listeners actually prefer moderate pacing with intentional pauses between clauses. Pausing for half a second after a main idea gives both the speaker time to select accurate vocabulary and the listener time to absorb the message. Over time, speakers who deliberately slow down by roughly fifteen percent report fewer filler words and greater confidence during interviews and presentations.',
+    questions: [
+      {
+        id: 'r1-q1',
+        question: 'What common assumption do many language learners make?',
+        options: [
+          'Grammar rules are unnecessary for speaking',
+          'Fluency means speaking as quickly as possible',
+          'Listening is harder than reading',
+          'Pauses confuse most listeners',
+        ],
+        correctIndex: 1,
+        explanation: 'The first sentence states learners often assume fluency equals maximum speed.',
+      },
+      {
+        id: 'r1-q2',
+        question: 'What is a key benefit of pausing after a main idea?',
+        options: [
+          'It ends the conversation faster',
+          'It hides pronunciation errors completely',
+          'It helps both the speaker choose words and the listener absorb the message',
+          'It eliminates the need to practice vocabulary',
+        ],
+        correctIndex: 2,
+        explanation: 'Pauses help speakers select accurate words and listeners process the idea.',
+      },
+      {
+        id: 'r1-q3',
+        question: 'By roughly what amount do speakers in the passage slow down?',
+        options: ['5%', '15%', '40%', '50%'],
+        correctIndex: 1,
+        explanation: 'The final sentence mentions slowing down by roughly fifteen percent.',
+      },
+    ],
+  },
+  {
+    id: 'read-2',
+    title: 'Reading 2 • Thinking Directly in a Second Language',
+    passage:
+      'Mental translation creates a noticeable delay in everyday conversation because the brain must map a concept to the native language first, then convert that phrase into the target language. Direct association bypasses this extra step by linking objects, feelings, and actions immediately to their target-language sounds. Practicing brief inner narration—quietly describing simple tasks such as preparing breakfast or planning an evening walk—builds this reflex far more effectively than memorizing isolated translation tables.',
+    questions: [
+      {
+        id: 'r2-q1',
+        question: 'Why does mental translation cause a delay?',
+        options: [
+          'It adds an extra step through the native language',
+          'It requires reading out loud',
+          'It uses too much phone battery',
+          'It prevents people from hearing accents',
+        ],
+        correctIndex: 0,
+        explanation: 'Mapping through the native language before converting adds an extra processing step.',
+      },
+      {
+        id: 'r2-q2',
+        question: 'Which habit does the passage recommend over isolated translation tables?',
+        options: [
+          'Watching silent films',
+          'Writing only once a month',
+          'Practicing brief inner narration of daily tasks',
+          'Avoiding speaking until reaching C1 level',
+        ],
+        correctIndex: 2,
+        explanation: 'Inner narration of simple routine tasks builds direct association.',
+      },
+    ],
+  },
+];
+
+export const IELTS_LISTENING_TESTS: IeltsPassageTest[] = [
+  {
+    id: 'listen-1',
+    title: 'Listening 1 • Study Group Schedule',
+    passage:
+      'Good morning everyone. Just a quick reminder that our weekly speaking practice session has moved from Tuesday evening to Thursday at six thirty in the quiet room on the second floor. Please bring one short news article you read this week so we can discuss the main idea for ten minutes each. We will finish promptly at seven forty-five.',
+    questions: [
+      {
+        id: 'l1-q1',
+        question: 'When will the speaking practice session take place now?',
+        options: [
+          'Tuesday evening',
+          'Thursday at 6:30',
+          'Friday morning at 8:00',
+          'Thursday at 7:45',
+        ],
+        correctIndex: 1,
+        explanation: 'It moved from Tuesday evening to Thursday at six thirty.',
+      },
+      {
+        id: 'l1-q2',
+        question: 'What should participants bring with them?',
+        options: [
+          'A printed dictionary',
+          'Two essays from last month',
+          'One short news article read this week',
+          'A laptop charger',
+        ],
+        correctIndex: 2,
+        explanation: 'The speaker asks everyone to bring one short news article.',
+      },
+      {
+        id: 'l1-q3',
+        question: 'Where is the session held?',
+        options: [
+          'Main lobby',
+          'Third floor café',
+          'Quiet room on the second floor',
+          'Online video call',
+        ],
+        correctIndex: 2,
+        explanation: 'It is in the quiet room on the second floor.',
+      },
+    ],
+  },
+  {
+    id: 'listen-2',
+    title: 'Listening 2 • Library Membership Update',
+    passage:
+      'Welcome to the City Language Library. Starting next Monday, members can borrow up to four audio books for three weeks instead of two weeks. If you need extra time, you can renew your items once through the mobile app before the due date. Remember that quiet study desks on the ground floor do not require a reservation.',
+    questions: [
+      {
+        id: 'l2-q1',
+        question: 'How long can members now borrow audio books?',
+        options: ['One week', 'Two weeks', 'Three weeks', 'One month'],
+        correctIndex: 2,
+        explanation: 'Loan duration increased from two weeks to three weeks.',
+      },
+      {
+        id: 'l2-q2',
+        question: 'How can members renew their borrowed items?',
+        options: [
+          'By mailing a postcard',
+          'Once through the mobile app before the due date',
+          'Only in person at the desk',
+          'Renewals are not allowed',
+        ],
+        correctIndex: 1,
+        explanation: 'Items can be renewed once via the mobile app before the due date.',
+      },
+    ],
+  },
+];
+
+export function scoreQuiz(questions: QuizQuestion[], answers: Record<string, number>) {
+  let correct = 0;
+  for (const q of questions) {
+    if (answers[q.id] === q.correctIndex) correct += 1;
+  }
+  const total = questions.length;
+  const pct = total > 0 ? Math.round((correct / total) * 100) : 0;
+  return { correct, total, pct };
+}

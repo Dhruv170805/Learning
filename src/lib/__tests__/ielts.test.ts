@@ -4,6 +4,7 @@ import {
   countWords,
   estimateWpm,
   evaluateWritingTarget,
+  scoreQuiz,
 } from '../ielts';
 
 assert.equal(countWords(''), 0);
@@ -27,5 +28,16 @@ assert.deepEqual(evaluateWritingTarget(125, 250), {
   remaining: 125,
   progressPct: 50,
 });
+
+assert.deepEqual(
+  scoreQuiz(
+    [
+      { id: 'q1', question: 'Q1', options: ['a', 'b'], correctIndex: 1, explanation: '' },
+      { id: 'q2', question: 'Q2', options: ['a', 'b'], correctIndex: 0, explanation: '' },
+    ],
+    { q1: 1, q2: 1 }
+  ),
+  { correct: 1, total: 2, pct: 50 }
+);
 
 console.log('All IELTS helper tests passed!');

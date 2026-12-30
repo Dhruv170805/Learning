@@ -16,10 +16,13 @@ import {
   countWords,
   estimateWpm,
   evaluateWritingTarget,
+  IELTS_LISTENING_TESTS,
+  IELTS_READING_TESTS,
   IELTS_SPEAKING_PROMPTS,
   IELTS_WRITING_PROMPTS,
   type IeltsSpeakingPart,
 } from '@/lib/ielts';
+import { IeltsQuizPanel } from '@/components/IeltsQuizPanel';
 import { getLocalDateString } from '@/lib/languages';
 import { speakText } from '@/lib/speech';
 
@@ -48,7 +51,7 @@ interface SpeechRecognitionLike {
 }
 
 export default function IeltsStudioPage() {
-  const [tab, setTab] = useState<'speaking' | 'writing'>('speaking');
+  const [tab, setTab] = useState<'speaking' | 'writing' | 'reading' | 'listening'>('speaking');
 
   // Speaking state
   const [part, setPart] = useState<IeltsSpeakingPart>('part2');
@@ -266,33 +269,36 @@ export default function IeltsStudioPage() {
           </p>
         </div>
 
-        <div className="inline-flex rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-1 text-xs font-medium">
-          <button
-            type="button"
-            onClick={() => setTab('speaking')}
-            className={`min-h-[38px] rounded-lg px-4 py-1.5 transition-colors ${
-              tab === 'speaking'
-                ? 'bg-[var(--accent-primary)] text-[var(--accent-contrast)]'
-                : 'text-[var(--text-secondary)]'
-            }`}
-          >
-            Speaking (1–3)
-          </button>
-          <button
-            type="button"
-            onClick={() => setTab('writing')}
-            className={`min-h-[38px] rounded-lg px-4 py-1.5 transition-colors ${
-              tab === 'writing'
-                ? 'bg-[var(--accent-primary)] text-[var(--accent-contrast)]'
-                : 'text-[var(--text-secondary)]'
-            }`}
-          >
-            Writing (Task 1 &amp; 2)
-          </button>
+        <div className="inline-flex flex-wrap rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-1 text-xs font-medium">
+          {(
+            [
+              { id: 'speaking', label: 'Speaking' },
+              { id: 'writing', label: 'Writing' },
+              { id: 'reading', label: 'Reading' },
+              { id: 'listening', label: 'Listening' },
+            ] as const
+          ).map((item) => (
+            <button
+              key={item.id}
+              type="button"
+              onClick={() => setTab(item.id)}
+              className={`min-h-[38px] rounded-lg px-3.5 py-1.5 transition-colors ${
+                tab === item.id
+                  ? 'bg-[var(--accent-primary)] text-[var(--accent-contrast)]'
+                  : 'text-[var(--text-secondary)]'
+              }`}
+            >
+              {item.label}
+            </button>
+          ))}
         </div>
       </section>
 
-      {tab === 'speaking' ? (
+      {tab === 'reading' ? (
+        <IeltsQuizPanel key="reading" mode="reading" tests={IELTS_READING_TESTS} />
+      ) : tab === 'listening' ? (
+        <IeltsQuizPanel key="listening" mode="listening" tests={IELTS_LISTENING_TESTS} />
+      ) : tab === 'speaking' ? (
         <section className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6 shadow-[var(--shadow-surface)] backdrop-blur-xl space-y-6">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="flex flex-wrap gap-2">

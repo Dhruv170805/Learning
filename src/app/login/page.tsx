@@ -2,12 +2,14 @@
 
 import React, { useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { Lock, Mail, ArrowRight, CheckCircle2, AlertCircle } from 'lucide-react';
+import { Lock, Mail, User, Calendar, ArrowRight, CheckCircle2, AlertCircle } from 'lucide-react';
 import { createClient } from '@/lib/supabase/client';
 
 export default function LoginPage() {
   const router = useRouter();
   const [mode, setMode] = useState<'signin' | 'signup'>('signin');
+  const [fullName, setFullName] = useState('');
+  const [dob, setDob] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
@@ -24,11 +26,20 @@ export default function LoginPage() {
       const supabase = createClient();
 
       if (mode === 'signup') {
+        const cleanName = fullName.trim();
+        if (!cleanName) {
+          setError('Please enter your name.');
+          return;
+        }
         const { error: signUpError } = await supabase.auth.signUp({
           email: email.trim(),
           password,
           options: {
             emailRedirectTo: `${window.location.origin}/auth/callback`,
+            data: {
+              full_name: cleanName,
+              ...(dob ? { dob } : {}),
+            },
           },
         });
         if (signUpError) {
@@ -74,6 +85,39 @@ export default function LoginPage() {
         </div>
 
         <form onSubmit={handleSubmit} className="space-y-4">
+          {mode === 'signup' && (
+            <>
+              <label className="block space-y-1.5 text-xs font-medium text-[var(--text-secondary)]">
+                <span>Full Name</span>
+                <div className="relative">
+                  <User className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--text-secondary)]" />
+                  <input
+                    type="text"
+                    required
+                    autoComplete="name"
+                    value={fullName}
+                    onChange={(e) => setFullName(e.target.value)}
+                    placeholder="Your name (used on certificates)"
+                    className="w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] py-2.5 pl-10 pr-3 text-sm text-[var(--text-primary)]"
+                  />
+                </div>
+              </label>
+
+              <label className="block space-y-1.5 text-xs font-medium text-[var(--text-secondary)]">
+                <span>Date of Birth (Optional)</span>
+                <div className="relative">
+                  <Calendar className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--text-secondary)]" />
+                  <input
+                    type="date"
+                    value={dob}
+                    onChange={(e) => setDob(e.target.value)}
+                    className="w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] py-2.5 pl-10 pr-3 text-sm text-[var(--text-primary)]"
+                  />
+                </div>
+              </label>
+            </>
+          )}
+
           <label className="block space-y-1.5 text-xs font-medium text-[var(--text-secondary)]">
             <span>Email</span>
             <div className="relative">
