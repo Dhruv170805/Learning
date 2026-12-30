@@ -1,0 +1,216 @@
+'use client';
+
+import React, { useEffect, useState } from 'react';
+import { CalendarCheck2, ChevronDown, CheckCircle2 } from 'lucide-react';
+import { getLocalDateString } from '@/lib/languages';
+import type { Language } from '@/lib/schemas';
+
+interface PlanBlock {
+  lang: Language;
+  name: string;
+  targetMinutes: number;
+  completedMinutes: number;
+  nextSkill: string;
+  scheduledTime: string;
+}
+
+interface SmartPlan {
+  config: {
+    cadence: 'daily' | 'weekly';
+    totalDailyMinutes: number;
+    window: 'morning' | 'balanced' | 'evening';
+    daysPerWeek: number;
+  };
+  perLangMinutes: number;
+  todayCompletedMinutes: number;
+  todayTargetMinutes: number;
+  todayPct: number;
+  blocks: PlanBlock[];
+  tip: string;
+}
+
+const TIME_OPTIONS = [15, 30, 45, 60];
+
+export function SmartPlanCard({
+  onPlanUpdated,
+}: {
+  onPlanUpdated?: (perLangMinutes: number) => void;
+}) {
+  const [plan, setPlan] = useState<SmartPlan | null>(null);
+  const [cadence, setCadence] = useState<'daily' | 'weekly'>('daily');
+  const [totalMinutes, setTotalMinutes] = useState(30);
+  const [windowPref, setWindowPref] = useState<'morning' | 'balanced' | 'evening'>('balanced');
+  const [saving, setSaving] = useState(false);
+  const [notice, setNotice] = useState('');
+
+  useEffect(() => {
+    const date = getLocalDateString();
+    fetch(`/api/plan?date=${encodeURIComponent(date)}`, { cache: 'no-store' })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((data) => {
+        if (!data?.plan) return;
+        const p = data.plan as SmartPlan;
+        setPlan(p);
+        setCadence(p.config.cadence);
+        setTotalMinutes(p.config.totalDailyMinutes);
+        setWindowPref(p.config.window);
+      })
+      .catch(() => {});
+  }, []);
+
+  const handleSave = async () => {
+    setSaving(true);
+    setNotice('');
+    try {
+      const res = await fetch('/api/plan', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          cadence,
+          totalDailyMinutes: totalMinutes,
+          window: windowPref,
+          date: getLocalDateString(),
+        }),
+      });
+      if (!res.ok) {
+        setNotice('Could not save plan.');
+        return;
+      }
+      const data = await res.json();
+      const updated = data.plan as SmartPlan;
+      setPlan(updated);
+      onPlanUpdated?.(updated.perLangMinutes);
+      setNotice('Smart plan saved & reminders synced.');
+      setTimeout(() => setNotice(''), 3500);
+    } catch {
+      setNotice('Network error while saving plan.');
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  if (!plan) return null;
+
+  return (
+    <details className="group rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6 shadow-[var(--shadow-surface)] backdrop-blur-xl">
+      <summary className="flex cursor-pointer list-none flex-wrap items-center justify-between gap-3">
+        <div className="space-y-1">
+          <div className="flex items-center gap-2 text-xs font-medium text-[var(--accent-primary)]">
+            <CalendarCheck2 className="h-3.5 w-3.5 shrink-0" />
+            <span>
+              Smart Study Plan • {plan.config.cadence === 'daily' ? 'Daily (7d/wk)' : 'Weekly (5d/wk)'} • {plan.todayTargetMinutes} min/day
+            </span>
+          </div>
+          <p className="text-sm text-[var(--text-primary)]">{plan.tip}</p>
+        </div>
+
+        <span className="flex items-center gap-2 text-xs font-medium text-[var(--text-secondary)]">
+          <span className="tabular-nums">{plan.todayPct}%</span>
+          <ChevronDown
+            aria-hidden="true"
+            className="h-4 w-4 shrink-0 transition-transform duration-200 group-open:rotate-180"
+          />
+        </span>
+      </summary>
+
+      <div className="mt-6 space-y-5 border-t border-[var(--border-subtle)] pt-5">
+        <div className="grid gap-3 sm:grid-cols-3">
+          {plan.blocks.map((b) => (
+            <div key={b.lang} className="rounded-xl bg-[var(--bg-elevated)] p-3.5 space-y-1">
+              <div className="flex items-center justify-between text-xs font-semibold">
+                <span>{b.name}</span>
+                <span className="tabular-nums text-[var(--text-secondary)]">{b.scheduledTime}</span>
+              </div>
+              <div className="text-xs text-[var(--text-secondary)] tabular-nums">
+                {b.completedMinutes} / {b.targetMinutes} min • Next: {b.nextSkill}
+              </div>
+            </div>
+          ))}
+        </div>
+
+        <div className="grid gap-4 sm:grid-cols-3">
+          <div className="flex flex-col gap-2 text-xs text-[var(--text-secondary)]">
+            <span>Schedule Cadence</span>
+            <div className="grid grid-cols-2 gap-1.5">
+              {(['daily', 'weekly'] as const).map((opt) => (
+                <button
+                  key={opt}
+                  type="button"
+                  onClick={() => setCadence(opt)}
+                  className={`min-h-[38px] rounded-xl border text-xs font-medium transition-colors ${
+                    cadence === opt
+                      ? 'border-[var(--accent-primary)] bg-[var(--accent-primary-soft)] text-[var(--accent-primary)]'
+                      : 'border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-secondary)]'
+                  }`}
+                >
+                  {opt === 'daily' ? 'Daily' : 'Weekly (5d)'}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div className="flex flex-col gap-2 text-xs text-[var(--text-secondary)]">
+            <span>Total Daily Time</span>
+            <div className="grid grid-cols-4 gap-1.5">
+              {TIME_OPTIONS.map((m) => (
+                <button
+                  key={m}
+                  type="button"
+                  onClick={() => setTotalMinutes(m)}
+                  className={`min-h-[38px] rounded-xl border text-xs font-medium tabular-nums transition-colors ${
+                    totalMinutes === m
+                      ? 'border-[var(--accent-primary)] bg-[var(--accent-primary-soft)] text-[var(--accent-primary)]'
+                      : 'border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-secondary)]'
+                  }`}
+                >
+                  {m}m
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div className="flex flex-col gap-2 text-xs text-[var(--text-secondary)]">
+            <span>Preferred Window</span>
+            <div className="grid grid-cols-3 gap-1.5">
+              {(['morning', 'balanced', 'evening'] as const).map((w) => (
+                <button
+                  key={w}
+                  type="button"
+                  onClick={() => setWindowPref(w)}
+                  className={`min-h-[38px] rounded-xl border text-xs font-medium capitalize transition-colors ${
+                    windowPref === w
+                      ? 'border-[var(--accent-primary)] bg-[var(--accent-primary-soft)] text-[var(--accent-primary)]'
+                      : 'border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-secondary)]'
+                  }`}
+                >
+                  {w}
+                </button>
+              ))}
+            </div>
+          </div>
+        </div>
+
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          {notice ? (
+            <span className="inline-flex items-center gap-1.5 text-xs font-medium text-emerald-600 dark:text-emerald-400">
+              <CheckCircle2 className="h-4 w-4 shrink-0" />
+              {notice}
+            </span>
+          ) : (
+            <span className="text-xs text-[var(--text-secondary)]">
+              Saving updates your per-language targets &amp; server reminders automatically.
+            </span>
+          )}
+          <button
+            type="button"
+            disabled={saving}
+            onClick={handleSave}
+            className="min-h-[40px] rounded-xl bg-[var(--accent-primary)] px-4 py-2 text-xs font-medium text-[var(--accent-contrast)] shadow-[var(--shadow-cta)] disabled:opacity-60"
+          >
+            {saving ? 'Updating...' : 'Build Smart Plan'}
+          </button>
+        </div>
+      </div>
+    </details>
+  );
+}

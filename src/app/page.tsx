@@ -19,6 +19,7 @@ import {
 } from '@/lib/notifications';
 import { LanguageLedger, type DailyLogItem } from '@/components/LanguageLedger';
 import { WordOfTheVisit } from '@/components/WordOfTheVisit';
+import { SmartPlanCard } from '@/components/SmartPlanCard';
 import { VoiceSettingsPanel } from '@/components/VoiceSettingsPanel';
 import { TimePicker } from '@/components/ui/TimePicker';
 import { NumberStepper } from '@/components/ui/NumberStepper';
@@ -551,6 +552,13 @@ export default function StudioHomePage() {
           </div>
         </div>
       </section>
+
+      <SmartPlanCard
+        onPlanUpdated={(perLangMinutes) => {
+          setTargetMinutes(perLangMinutes);
+          loadState().catch(() => {});
+        }}
+      />
 
       <WordOfTheVisit learningLanguages={learningLanguages} />
 
