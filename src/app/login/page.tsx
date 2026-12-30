@@ -2,6 +2,7 @@
 
 import React, { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
+import Link from 'next/link';
 import { Lock, Mail, User, Eye, EyeOff, ArrowRight, ArrowLeft, CheckCircle2, AlertCircle } from 'lucide-react';
 import { BrandLogo } from '@/components/BrandLogo';
 import { DatePicker } from '@/components/ui/DatePicker';
@@ -344,9 +345,21 @@ export default function LoginPage() {
         </div>
       </div>
 
-      <footer className="text-center text-xs text-[var(--text-secondary)]">
-        © {new Date().getFullYear()} 17.Bugs Studio •{' '}
-        <span className="font-mono-num">{VERSION_LABEL}</span>
+      <footer className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-center text-xs text-[var(--text-secondary)]">
+        <span>
+          © {new Date().getFullYear()} 17.Bugs Studio •{' '}
+          <span className="font-mono-num">{VERSION_LABEL}</span>
+        </span>
+        <span aria-hidden="true">•</span>
+        <Link href="/privacy" className="hover:text-[var(--text-primary)]">
+          Privacy
+        </Link>
+        <Link href="/terms" className="hover:text-[var(--text-primary)]">
+          Terms
+        </Link>
+        <Link href="/cookies" className="hover:text-[var(--text-primary)]">
+          Cookies
+        </Link>
       </footer>
     </div>
   );

@@ -33,7 +33,12 @@ import type { Language, RemindersConfig } from '@/lib/schemas';
 function ShellInner({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const router = useRouter();
-  const isAuthPage = pathname === '/login' || pathname === '/reset-password';
+  const isAuthPage =
+    pathname === '/login' ||
+    pathname === '/reset-password' ||
+    pathname === '/privacy' ||
+    pathname === '/terms' ||
+    pathname === '/cookies';
   const { uiLang, setUiLang, t } = useUiLang();
   const [dark, setDark] = useState(false);
   const [now, setNow] = useState<Date | null>(null);
@@ -399,15 +404,18 @@ function ShellInner({ children }: { children: React.ReactNode }) {
                 <span className="font-mono-num">{VERSION_LABEL}</span>
               </span>
             </div>
-            <div className="flex items-center gap-6">
-              <Link href="/learn" className="hover:text-[var(--text-primary)]">
-                {t.nav.learn}
+            <div className="flex flex-wrap items-center gap-5">
+              <Link href="/privacy" className="hover:text-[var(--text-primary)]">
+                Privacy
               </Link>
-              <Link href="/speak" className="hover:text-[var(--text-primary)]">
-                {t.nav.speak}
+              <Link href="/terms" className="hover:text-[var(--text-primary)]">
+                Terms
               </Link>
-              <Link href="/write" className="hover:text-[var(--text-primary)]">
-                {t.nav.write}
+              <Link href="/cookies" className="hover:text-[var(--text-primary)]">
+                Cookies
+              </Link>
+              <Link href="/settings" className="hover:text-[var(--text-primary)]">
+                Settings
               </Link>
               <a href="/api/export" className="hover:text-[var(--text-primary)]">
                 {t.footer.exportBackup}
