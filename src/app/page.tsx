@@ -684,7 +684,7 @@ export default function StudioHomePage() {
 
       {/* Quiet Reminder Schedule & Voice Options */}
       <section className="grid gap-8 border-t border-[var(--border-subtle)] pt-8 lg:grid-cols-2">
-        {state && (
+        {state ? (
           <div className="space-y-4">
             <div className="flex items-center justify-between">
               <div>
@@ -756,6 +756,11 @@ export default function StudioHomePage() {
               </span>
             </div>
           </div>
+        ) : (
+          <div
+            aria-hidden="true"
+            className="h-44 animate-pulse rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)]"
+          />
         )}
 
         <VoiceSettingsPanel

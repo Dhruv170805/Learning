@@ -91,7 +91,16 @@ export function SmartPlanCard({
     }
   };
 
-  if (!plan) return null;
+  if (!plan) {
+    return (
+      <div
+        aria-hidden="true"
+        className={`rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6 shadow-[var(--shadow-surface)] ${
+          defaultOpen ? 'h-72' : 'h-[88px]'
+        } animate-pulse`}
+      />
+    );
+  }
 
   return (
     <details

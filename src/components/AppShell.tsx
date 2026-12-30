@@ -254,7 +254,7 @@ function ShellInner({ children }: { children: React.ReactNode }) {
                   <Link
                     key={item.href}
                     href={item.href}
-                    className={`rounded-lg px-3 py-2 text-sm font-medium whitespace-nowrap transition-colors ${
+                    className={`rounded-lg px-2.5 py-2 text-sm font-medium whitespace-nowrap transition-colors ${
                       active
                         ? 'bg-[var(--accent-primary)]/12 text-[var(--accent-primary)]'
                         : 'text-[var(--text-secondary)] hover:bg-[var(--bg-elevated)] hover:text-[var(--text-primary)]'
@@ -324,11 +324,11 @@ function ShellInner({ children }: { children: React.ReactNode }) {
               </div>
             </nav>
 
-            <div className="flex items-center gap-2">
+            <div className="flex shrink-0 items-center gap-2">
               <div
                 role="group"
                 aria-label="Interface language"
-                className="inline-flex rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-0.5 text-[11px] font-semibold"
+                className="inline-flex shrink-0 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-0.5 text-[11px] font-semibold"
               >
                 {(['en', 'fr', 'de'] as Language[]).map((code) => (
                   <button
@@ -346,7 +346,7 @@ function ShellInner({ children }: { children: React.ReactNode }) {
                 ))}
               </div>
 
-              <span className="hidden sm:inline text-xs font-medium text-[var(--text-secondary)] tabular-nums">
+              <span className="hidden sm:inline shrink-0 whitespace-nowrap text-xs font-medium text-[var(--text-secondary)] tabular-nums">
                 {timeDisplay}
               </span>
               <button
@@ -420,7 +420,7 @@ function ShellInner({ children }: { children: React.ReactNode }) {
           </div>
         )}
 
-        <main className="mx-auto w-full max-w-6xl flex-1 pt-6 pb-[calc(5.5rem+env(safe-area-inset-bottom))] pl-[max(1rem,env(safe-area-inset-left))] pr-[max(1rem,env(safe-area-inset-right))] sm:px-8 sm:py-8 print:max-w-none print:p-8 print:m-0">
+        <main className="mx-auto w-full max-w-6xl min-h-[calc(100dvh-9rem)] flex-1 pt-6 pb-[calc(5.5rem+env(safe-area-inset-bottom))] pl-[max(1rem,env(safe-area-inset-left))] pr-[max(1rem,env(safe-area-inset-right))] sm:px-8 sm:py-8 print:max-w-none print:min-h-0 print:p-8 print:m-0">
           <div
             key={pathname}
             className={slideDir === 'right' ? 'cadence-slide-right' : 'cadence-slide-left'}
