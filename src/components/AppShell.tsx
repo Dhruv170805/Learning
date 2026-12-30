@@ -58,7 +58,7 @@ function SeventeenCadenceLogo() {
 function ShellInner({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const router = useRouter();
-  const isLoginPage = pathname === '/login';
+  const isAuthPage = pathname === '/login' || pathname === '/reset-password';
   const { uiLang, setUiLang, t } = useUiLang();
   const [dark, setDark] = useState(false);
   const [now, setNow] = useState<Date | null>(null);
@@ -126,7 +126,7 @@ function ShellInner({ children }: { children: React.ReactNode }) {
   }, [reminders]);
 
   useEffect(() => {
-    if (isLoginPage) return;
+    if (isAuthPage) return;
     fetch('/api/state')
       .then((r) => (r.ok ? r.json() : null))
       .then((data) => {
@@ -151,7 +151,7 @@ function ShellInner({ children }: { children: React.ReactNode }) {
         body: JSON.stringify({ resumeState: { lastPath: pathname } }),
       }).catch(() => {});
     }
-  }, [pathname, isLoginPage]);
+  }, [pathname, isAuthPage]);
 
   const handleSignOut = async () => {
     await fetch('/api/auth/signout', { method: 'POST' });
@@ -170,7 +170,7 @@ function ShellInner({ children }: { children: React.ReactNode }) {
     ? now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
     : '--:--';
 
-  if (isLoginPage) {
+  if (isAuthPage) {
     return (
       <div className="relative min-h-screen flex flex-col">
         <div className="studio-backdrop" aria-hidden="true" />

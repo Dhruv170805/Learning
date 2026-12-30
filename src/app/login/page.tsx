@@ -1,21 +1,40 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { Lock, Mail, User, Calendar, ArrowRight, CheckCircle2, AlertCircle } from 'lucide-react';
+import { Lock, Mail, User, Calendar, ArrowRight, ArrowLeft, CheckCircle2, AlertCircle } from 'lucide-react';
 import { BrandLogo } from '@/components/BrandLogo';
 import { createClient } from '@/lib/supabase/client';
 
+const REMEMBER_EMAIL_KEY = 'cadence-remember-email';
+
 export default function LoginPage() {
   const router = useRouter();
-  const [mode, setMode] = useState<'signin' | 'signup'>('signin');
+  const [mode, setMode] = useState<'signin' | 'signup' | 'forgot'>('signin');
   const [fullName, setFullName] = useState('');
   const [dob, setDob] = useState('');
   const [email, setEmail] = useState('');
+  const [rememberMe, setRememberMe] = useState(true);
   const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
   const [message, setMessage] = useState('');
   const [error, setError] = useState('');
+
+  useEffect(() => {
+    const saved = localStorage.getItem(REMEMBER_EMAIL_KEY);
+    if (!saved) return;
+    const t = setTimeout(() => {
+      setEmail(saved);
+      setRememberMe(true);
+    }, 0);
+    return () => clearTimeout(t);
+  }, []);
+
+  const switchMode = (next: 'signin' | 'signup' | 'forgot') => {
+    setMode(next);
+    setError('');
+    setMessage('');
+  };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -25,6 +44,19 @@ export default function LoginPage() {
 
     try {
       const supabase = createClient();
+      const cleanEmail = email.trim();
+
+      if (mode === 'forgot') {
+        const { error: resetError } = await supabase.auth.resetPasswordForEmail(cleanEmail, {
+          redirectTo: `${window.location.origin}/auth/callback?next=/reset-password`,
+        });
+        if (resetError) {
+          setError(resetError.message);
+          return;
+        }
+        setMessage('Password reset link sent. Check your email inbox.');
+        return;
+      }
 
       if (mode === 'signup') {
         const cleanName = fullName.trim();
@@ -33,7 +65,7 @@ export default function LoginPage() {
           return;
         }
         const { error: signUpError } = await supabase.auth.signUp({
-          email: email.trim(),
+          email: cleanEmail,
           password,
           options: {
             emailRedirectTo: `${window.location.origin}/auth/callback`,
@@ -49,18 +81,25 @@ export default function LoginPage() {
         }
         setMessage('Account created. Check your email to confirm, or sign in if confirmation is disabled.');
         setMode('signin');
-      } else {
-        const { error: signInError } = await supabase.auth.signInWithPassword({
-          email: email.trim(),
-          password,
-        });
-        if (signInError) {
-          setError(signInError.message);
-          return;
-        }
-        router.push('/');
-        router.refresh();
+        return;
       }
+
+      if (rememberMe) {
+        localStorage.setItem(REMEMBER_EMAIL_KEY, cleanEmail);
+      } else {
+        localStorage.removeItem(REMEMBER_EMAIL_KEY);
+      }
+
+      const { error: signInError } = await supabase.auth.signInWithPassword({
+        email: cleanEmail,
+        password,
+      });
+      if (signInError) {
+        setError(signInError.message);
+        return;
+      }
+      router.push('/');
+      router.refresh();
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Authentication failed');
     } finally {
@@ -79,12 +118,18 @@ export default function LoginPage() {
             17Cadence
           </div>
           <h1 className="font-editorial text-4xl font-normal tracking-[-0.01em]">
-            {mode === 'signin' ? 'Welcome back' : 'Create your studio'}
+            {mode === 'signin'
+              ? 'Welcome back'
+              : mode === 'signup'
+                ? 'Create your studio'
+                : 'Reset password'}
           </h1>
           <p className="text-sm text-[var(--text-secondary)]">
             {mode === 'signin'
               ? 'Sign in to sync your English, French, and German progress across devices.'
-              : 'Private account locked to you with Supabase Row-Level Security.'}
+              : mode === 'signup'
+                ? 'Private account locked to you with Supabase Row-Level Security.'
+                : 'Enter your email and we will send you a secure reset link.'}
           </p>
         </div>
 
@@ -138,22 +183,48 @@ export default function LoginPage() {
             </div>
           </label>
 
-          <label className="block space-y-1.5 text-xs font-medium text-[var(--text-secondary)]">
-            <span>Password</span>
-            <div className="relative">
-              <Lock className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--text-secondary)]" />
-              <input
-                type="password"
-                required
-                minLength={6}
-                autoComplete={mode === 'signin' ? 'current-password' : 'new-password'}
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                placeholder="Minimum 6 characters"
-                className="w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] py-2.5 pl-10 pr-3 text-sm text-[var(--text-primary)]"
-              />
+          {mode !== 'forgot' && (
+            <div className="space-y-2">
+              <div className="flex items-center justify-between text-xs font-medium text-[var(--text-secondary)]">
+                <label htmlFor="auth-password">Password</label>
+                {mode === 'signin' && (
+                  <button
+                    type="button"
+                    onClick={() => switchMode('forgot')}
+                    className="font-medium text-[var(--accent-primary)] hover:underline"
+                  >
+                    Forgot password?
+                  </button>
+                )}
+              </div>
+              <div className="relative">
+                <Lock className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--text-secondary)]" />
+                <input
+                  id="auth-password"
+                  type="password"
+                  required
+                  minLength={6}
+                  autoComplete={mode === 'signin' ? 'current-password' : 'new-password'}
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  placeholder="Minimum 6 characters"
+                  className="w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] py-2.5 pl-10 pr-3 text-sm text-[var(--text-primary)]"
+                />
+              </div>
             </div>
-          </label>
+          )}
+
+          {mode === 'signin' && (
+            <label className="flex items-center gap-2 text-xs text-[var(--text-secondary)] cursor-pointer select-none">
+              <input
+                type="checkbox"
+                checked={rememberMe}
+                onChange={(e) => setRememberMe(e.target.checked)}
+                className="h-4 w-4 rounded accent-[var(--accent-primary)]"
+              />
+              <span>Remember my email</span>
+            </label>
+          )}
 
           {error && (
             <div className="flex items-start gap-2 rounded-xl border border-rose-500/30 bg-rose-500/10 p-3 text-xs text-rose-600 dark:text-rose-400">
@@ -174,22 +245,35 @@ export default function LoginPage() {
             disabled={loading}
             className="flex min-h-[44px] w-full items-center justify-center gap-2 rounded-xl bg-[var(--accent-primary)] px-4 py-2.5 text-sm font-medium text-[var(--accent-contrast)] shadow-[var(--shadow-cta)] disabled:opacity-60"
           >
-            <span>{loading ? 'Please wait...' : mode === 'signin' ? 'Sign In' : 'Create Account'}</span>
+            <span>
+              {loading
+                ? 'Please wait...'
+                : mode === 'signin'
+                  ? 'Sign In'
+                  : mode === 'signup'
+                    ? 'Create Account'
+                    : 'Send Reset Link'}
+            </span>
             <ArrowRight className="h-4 w-4" />
           </button>
         </form>
 
         <div className="border-t border-[var(--border-subtle)] pt-4 text-center text-xs text-[var(--text-secondary)]">
-          {mode === 'signin' ? (
+          {mode === 'forgot' ? (
+            <button
+              type="button"
+              onClick={() => switchMode('signin')}
+              className="inline-flex items-center gap-1.5 font-semibold text-[var(--accent-primary)] hover:underline"
+            >
+              <ArrowLeft className="h-3.5 w-3.5" />
+              <span>Back to sign in</span>
+            </button>
+          ) : mode === 'signin' ? (
             <>
               New here?{' '}
               <button
                 type="button"
-                onClick={() => {
-                  setMode('signup');
-                  setError('');
-                  setMessage('');
-                }}
+                onClick={() => switchMode('signup')}
                 className="font-semibold text-[var(--accent-primary)] hover:underline"
               >
                 Create account
@@ -200,11 +284,7 @@ export default function LoginPage() {
               Already have an account?{' '}
               <button
                 type="button"
-                onClick={() => {
-                  setMode('signin');
-                  setError('');
-                  setMessage('');
-                }}
+                onClick={() => switchMode('signin')}
                 className="font-semibold text-[var(--accent-primary)] hover:underline"
               >
                 Sign in
