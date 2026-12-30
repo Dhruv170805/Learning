@@ -57,7 +57,7 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="flex min-h-[75vh] items-center justify-center px-4">
+    <div className="flex min-h-[100dvh] items-center justify-center px-4 py-8">
       <div className="w-full max-w-md rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-8 shadow-[var(--shadow-elevated)] backdrop-blur-xl space-y-6">
         <div className="space-y-2 text-center">
           <div className="text-xs font-semibold uppercase tracking-[0.2em] text-[var(--accent-primary)]">
