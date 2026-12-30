@@ -153,10 +153,10 @@ export default function LoginPage() {
           </h1>
           <p className="text-sm leading-relaxed text-[var(--text-secondary)]">
             {mode === 'signin'
-              ? 'Sign in to sync your English, French, and German progress across devices.'
+              ? 'Pick up your English, French, and German practice anywhere.'
               : mode === 'signup'
                 ? 'Your private trilingual workspace—encrypted and accessible only to you.'
-                : 'Enter your email and we will send you a secure reset link.'}
+                : 'We’ll send a reset link straight to your inbox.'}
           </p>
         </div>
 

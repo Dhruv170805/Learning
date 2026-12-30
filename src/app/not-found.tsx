@@ -6,9 +6,9 @@ export default function NotFound() {
       <p className="text-xs font-medium uppercase tracking-widest text-[var(--text-secondary)]">
         404 • Not Found
       </p>
-      <h1 className="text-3xl font-semibold tracking-tight">Page not found</h1>
+      <h1 className="font-editorial text-4xl font-normal leading-[1.1] tracking-[-0.01em]">Page not found</h1>
       <p className="max-w-md text-sm text-[var(--text-secondary)]">
-        This page does not exist in 17Cadence. Return to your daily studio to continue practicing.
+        That page isn’t here. Head back to continue today’s session.
       </p>
       <Link
         href="/"

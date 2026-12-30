@@ -192,9 +192,9 @@ export default function LearnCurriculumPage() {
     <div className="space-y-8">
       <section className="flex flex-col gap-4 border-b border-[var(--border-subtle)] pb-6 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <h1 className="text-3xl font-semibold tracking-tight">Curriculum (Basic to Advanced)</h1>
-          <p className="mt-1 text-sm text-[var(--text-secondary)]">
-            Tap any word or search below for live dictionary meanings, audio, and clarity tips.
+          <h1 className="font-editorial text-4xl font-normal leading-[1.1] tracking-[-0.01em]">Guided Lessons</h1>
+          <p className="mt-1.5 text-sm text-[var(--text-secondary)]">
+            Step-by-step phrases from basics to fluency. Tap any word to hear it and save it.
           </p>
         </div>
 

@@ -61,7 +61,7 @@ export default function ResetPasswordPage() {
             Set new password
           </h1>
           <p className="text-sm leading-relaxed text-[var(--text-secondary)]">
-            Choose a strong password for your studio account.
+            Choose a new password to get back to your studio.
           </p>
         </div>
 

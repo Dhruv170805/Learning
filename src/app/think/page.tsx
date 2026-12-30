@@ -111,9 +111,9 @@ export default function ThinkTrainerPage() {
     <div className="space-y-8">
       <section className="flex flex-col gap-4 border-b border-[var(--border-subtle)] pb-6 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <h1 className="text-3xl font-semibold tracking-tight">Thought Language</h1>
-          <p className="mt-1 text-sm text-[var(--text-secondary)]">
-            Connect concepts directly to sound without translating in your head.
+          <h1 className="font-editorial text-4xl font-normal leading-[1.1] tracking-[-0.01em]">Thought Language</h1>
+          <p className="mt-1.5 text-sm text-[var(--text-secondary)]">
+            Build direct recall—link ideas to sound without translating.
           </p>
         </div>
         <div className="flex items-center gap-5">

@@ -323,11 +323,11 @@ export default function IeltsStudioPage() {
     <div className="space-y-8">
       <section className="flex flex-col gap-4 border-b border-[var(--border-subtle)] pb-6 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <h1 className="font-editorial text-4xl font-normal tracking-[-0.01em]">
+          <h1 className="font-editorial text-4xl font-normal leading-[1.1] tracking-[-0.01em]">
             IELTS Practice Studio
           </h1>
-          <p className="mt-1 text-sm text-[var(--text-secondary)]">
-            Original Speaking (Parts 1–3) &amp; Writing (Task 1/2) practice with objective metrics and self-check rubrics.
+          <p className="mt-1.5 text-sm text-[var(--text-secondary)]">
+            Speaking, Writing, Reading, and Listening practice with live pace metrics and self-checks.
           </p>
         </div>
 

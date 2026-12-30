@@ -177,9 +177,9 @@ export default function WriteStudioPage() {
     <div className="space-y-8">
       <section className="flex flex-col gap-4 border-b border-[var(--border-subtle)] pb-6 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <h1 className="text-3xl font-semibold tracking-tight">Writing Notes</h1>
-          <p className="mt-1 text-sm text-[var(--text-secondary)]">
-            Five honest sentences a day. Drafts save automatically.
+          <h1 className="font-editorial text-4xl font-normal leading-[1.1] tracking-[-0.01em]">Daily Journal</h1>
+          <p className="mt-1.5 text-sm text-[var(--text-secondary)]">
+            Five short lines a day. Drafts save as you write.
           </p>
         </div>
         <div className="flex items-center gap-5">

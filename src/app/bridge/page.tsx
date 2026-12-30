@@ -109,9 +109,9 @@ export default function TrilingualBridgePage() {
     <div className="space-y-8">
       <section className="flex flex-col gap-4 border-b border-[var(--border-subtle)] pb-6 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <h1 className="text-3xl font-semibold tracking-tight">Trilingual Bridge</h1>
-          <p className="mt-1 text-sm text-[var(--text-secondary)]">
-            Type in any language—real-time translation fills the other two as you write.
+          <h1 className="font-editorial text-4xl font-normal leading-[1.1] tracking-[-0.01em]">Trilingual Bridge</h1>
+          <p className="mt-1.5 text-sm text-[var(--text-secondary)]">
+            Write one thought in any language and compare it across all three.
           </p>
         </div>
         <button

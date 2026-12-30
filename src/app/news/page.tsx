@@ -192,9 +192,9 @@ export default function LiveNewsPage() {
     <div className="space-y-8">
       <section className="flex flex-col gap-4 border-b border-[var(--border-subtle)] pb-6 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <h1 className="text-3xl font-semibold tracking-tight">Live News &amp; Current Affairs</h1>
-          <p className="mt-1 text-sm text-[var(--text-secondary)]">
-            Real-world headlines ({source || LANGUAGES[lang].name}). Tap any word for meaning or listen aloud.
+          <h1 className="font-editorial text-4xl font-normal leading-[1.1] tracking-[-0.01em]">Daily Reading</h1>
+          <p className="mt-1.5 text-sm text-[var(--text-secondary)]">
+            Fresh stories from {source || LANGUAGES[lang].name}. Listen aloud or tap any word to learn it.
           </p>
         </div>
 
