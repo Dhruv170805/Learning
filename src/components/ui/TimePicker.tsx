@@ -2,6 +2,7 @@
 
 import React, { useEffect, useRef, useState } from 'react';
 import { Clock } from 'lucide-react';
+import { computeSmartPlacement, type SmartPlacement } from './placement';
 
 interface TimePickerProps {
   value: string;
@@ -14,6 +15,10 @@ const MINUTES = Array.from({ length: 12 }, (_, i) => String(i * 5).padStart(2, '
 
 export function TimePicker({ value, onChange, ariaLabel = 'Select time' }: TimePickerProps) {
   const [open, setOpen] = useState(false);
+  const [placement, setPlacement] = useState<SmartPlacement>({
+    vertical: 'bottom',
+    horizontal: 'left',
+  });
   const rootRef = useRef<HTMLDivElement>(null);
   const [hour = '08', minute = '30'] = value.split(':');
 
@@ -41,7 +46,12 @@ export function TimePicker({ value, onChange, ariaLabel = 'Select time' }: TimeP
         type="button"
         aria-label={ariaLabel}
         aria-expanded={open}
-        onClick={() => setOpen((o) => !o)}
+        onClick={() => {
+          if (!open) {
+            setPlacement(computeSmartPlacement(rootRef.current, 210, 200));
+          }
+          setOpen((o) => !o);
+        }}
         className="flex min-h-[40px] w-full items-center justify-between gap-2 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2.5 py-2 text-sm tabular-nums text-[var(--text-primary)] backdrop-blur-md transition-colors hover:border-[var(--accent-primary)]/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-primary)]/40"
       >
         <span>{value || '08:30'}</span>
@@ -52,7 +62,9 @@ export function TimePicker({ value, onChange, ariaLabel = 'Select time' }: TimeP
         <div
           role="dialog"
           aria-label={ariaLabel}
-          className="absolute left-0 z-50 mt-1.5 w-48 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-2 shadow-[var(--shadow-elevated)] backdrop-blur-xl space-y-2"
+          className={`absolute z-50 w-48 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)]/98 p-2 shadow-[var(--shadow-elevated)] backdrop-blur-2xl space-y-2 ${
+            placement.vertical === 'top' ? 'bottom-full mb-1.5' : 'top-full mt-1.5'
+          } ${placement.horizontal === 'right' ? 'right-0' : 'left-0'}`}
         >
           <div className="grid grid-cols-2 gap-1.5">
             <div className="max-h-44 overflow-y-auto space-y-0.5 pr-0.5">

@@ -2,6 +2,7 @@
 
 import React, { useEffect, useRef, useState } from 'react';
 import { Check, ChevronDown } from 'lucide-react';
+import { computeSmartPlacement, type SmartPlacement } from './placement';
 
 export interface SelectOption {
   value: string;
@@ -28,6 +29,10 @@ export function Select({
   compact = false,
 }: SelectProps) {
   const [open, setOpen] = useState(false);
+  const [placement, setPlacement] = useState<SmartPlacement>({
+    vertical: 'bottom',
+    horizontal: 'left',
+  });
   const rootRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -57,7 +62,12 @@ export function Select({
         aria-label={ariaLabel}
         aria-haspopup="listbox"
         aria-expanded={open}
-        onClick={() => setOpen((o) => !o)}
+        onClick={() => {
+          if (!open) {
+            setPlacement(computeSmartPlacement(rootRef.current, 232, 180));
+          }
+          setOpen((o) => !o);
+        }}
         className={`flex w-full items-center justify-between gap-2 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-left text-[var(--text-primary)] transition-colors hover:border-[var(--accent-primary)]/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-primary)]/40 ${
           compact ? 'min-h-[34px] px-2.5 py-1.5 text-xs' : 'min-h-[44px] px-3.5 py-2.5 text-sm'
         }`}
@@ -76,7 +86,9 @@ export function Select({
         <ul
           role="listbox"
           aria-label={ariaLabel}
-          className="absolute left-0 right-0 z-50 mt-1.5 max-h-56 overflow-y-auto rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-1 shadow-[var(--shadow-elevated)] backdrop-blur-xl"
+          className={`absolute z-50 max-h-56 min-w-full overflow-y-auto rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)]/98 p-1 shadow-[var(--shadow-elevated)] backdrop-blur-2xl ${
+            placement.vertical === 'top' ? 'bottom-full mb-1.5' : 'top-full mt-1.5'
+          } ${placement.horizontal === 'right' ? 'right-0' : 'left-0'}`}
         >
           {options.map((opt) => {
             const active = opt.value === value;

@@ -3,6 +3,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Calendar, ChevronLeft, ChevronRight, X } from 'lucide-react';
 import { Select } from './Select';
+import { computeSmartPlacement, type SmartPlacement } from './placement';
 
 const MONTH_NAMES = [
   'January',
@@ -58,6 +59,10 @@ export function DatePicker({
   const parsed = parseIsoDate(value);
   const currentYear = new Date().getFullYear();
   const [open, setOpen] = useState(false);
+  const [placement, setPlacement] = useState<SmartPlacement>({
+    vertical: 'bottom',
+    horizontal: 'left',
+  });
   const [viewYear, setViewYear] = useState(parsed?.year ?? currentYear - 20);
   const [viewMonth, setViewMonth] = useState(parsed?.month ?? 0);
   const rootRef = useRef<HTMLDivElement>(null);
@@ -128,9 +133,12 @@ export function DatePicker({
   }, [viewYear, viewMonth]);
 
   const handleToggle = () => {
-    if (!open && parsed) {
-      setViewYear(parsed.year);
-      setViewMonth(parsed.month);
+    if (!open) {
+      setPlacement(computeSmartPlacement(rootRef.current, 320, 296));
+      if (parsed) {
+        setViewYear(parsed.year);
+        setViewMonth(parsed.month);
+      }
     }
     setOpen((o) => !o);
   };
@@ -177,7 +185,9 @@ export function DatePicker({
         <div
           role="dialog"
           aria-label={ariaLabel}
-          className="absolute left-0 z-50 mt-2 w-72 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4 shadow-[var(--shadow-elevated)] backdrop-blur-xl space-y-3"
+          className={`absolute z-50 w-72 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)]/98 p-4 shadow-[var(--shadow-elevated)] backdrop-blur-2xl space-y-3 ${
+            placement.vertical === 'top' ? 'bottom-full mb-2' : 'top-full mt-2'
+          } ${placement.horizontal === 'right' ? 'right-0' : 'left-0'}`}
         >
           <div className="flex items-center justify-between gap-2">
             <button
