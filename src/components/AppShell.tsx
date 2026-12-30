@@ -21,6 +21,7 @@ import {
 import { LANGUAGES } from '@/lib/languages';
 import { UiLangProvider, useUiLang } from '@/lib/i18n';
 import { VERSION_LABEL } from '@/lib/version';
+import { sendNativeNotification } from '@/lib/notifications';
 import type { Language, RemindersConfig } from '@/lib/schemas';
 
 function SeventeenCadenceLogo() {
@@ -105,14 +106,12 @@ function ShellInner({ children }: { children: React.ReactNode }) {
           if (!sessionStorage.getItem(key)) {
             sessionStorage.setItem(key, '1');
             setDueBanner(lang);
-            if (
-              reminders.notificationsEnabled &&
-              typeof Notification !== 'undefined' &&
-              Notification.permission === 'granted'
-            ) {
-              new Notification(`${LANGUAGES[lang].name} Practice Time`, {
-                body: `Time for your ${LANGUAGES[lang].blockLabel}.`,
-              });
+            if (reminders.notificationsEnabled) {
+              sendNativeNotification(
+                `${LANGUAGES[lang].name} Practice Time`,
+                `Time for your ${LANGUAGES[lang].blockLabel} (speaking, thinking & writing).`,
+                '/speak'
+              ).catch(() => {});
             }
           }
         }

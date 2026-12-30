@@ -12,6 +12,10 @@ import {
   speakText,
   type VoicePrefsMap,
 } from '@/lib/speech';
+import {
+  requestNativeNotificationPermission,
+  sendNativeNotification,
+} from '@/lib/notifications';
 import { LanguageLedger, type DailyLogItem } from '@/components/LanguageLedger';
 import { VoiceSettingsPanel } from '@/components/VoiceSettingsPanel';
 import { createClient } from '@/lib/supabase/client';
@@ -242,17 +246,31 @@ export default function StudioHomePage() {
 
   const enableBrowserNotifications = async () => {
     if (!state) return;
-    if (typeof Notification !== 'undefined' && Notification.permission !== 'granted') {
-      const perm = await Notification.requestPermission();
-      if (perm !== 'granted') {
-        setSavedNotice('Permission denied');
+    if (!state.reminders.notificationsEnabled) {
+      const result = await requestNativeNotificationPermission();
+      if (!result.ok) {
+        setSavedNotice(result.reason ?? 'Permission denied');
         return;
       }
+      await saveReminders({ ...state.reminders, notificationsEnabled: true });
+      await sendNativeNotification(
+        '17Cadence Alerts Enabled',
+        'OS notifications are ready for macOS, Android, and iOS Home Screen.',
+        '/'
+      );
+      return;
     }
-    await saveReminders({
-      ...state.reminders,
-      notificationsEnabled: !state.reminders.notificationsEnabled,
-    });
+    await saveReminders({ ...state.reminders, notificationsEnabled: false });
+  };
+
+  const handleTestNotification = async () => {
+    const res = await sendNativeNotification(
+      '17Cadence Test Alert',
+      'Your OS-native reminder notification is working.',
+      '/speak'
+    );
+    setSavedNotice(res.ok ? 'Test notification sent!' : (res.reason ?? 'Could not send alert.'));
+    setTimeout(() => setSavedNotice(''), 3000);
   };
 
   const logMap: Record<Language, DailyLogItem> = {
@@ -488,13 +506,24 @@ export default function StudioHomePage() {
                   {savedNotice || t.home.remindersSub}
                 </p>
               </div>
-              <button
-                type="button"
-                onClick={enableBrowserNotifications}
-                className="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-1.5 text-xs font-medium backdrop-blur-md"
-              >
-                {state.reminders.notificationsEnabled ? t.home.alertsOn : t.home.enableAlerts}
-              </button>
+              <div className="flex flex-wrap gap-2">
+                {state.reminders.notificationsEnabled && (
+                  <button
+                    type="button"
+                    onClick={handleTestNotification}
+                    className="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-1.5 text-xs font-medium backdrop-blur-md"
+                  >
+                    Test Alert
+                  </button>
+                )}
+                <button
+                  type="button"
+                  onClick={enableBrowserNotifications}
+                  className="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-1.5 text-xs font-medium backdrop-blur-md"
+                >
+                  {state.reminders.notificationsEnabled ? t.home.alertsOn : t.home.enableAlerts}
+                </button>
+              </div>
             </div>
 
             <div className="grid gap-3 grid-cols-2 sm:grid-cols-4">
