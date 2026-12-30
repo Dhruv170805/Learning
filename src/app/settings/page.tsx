@@ -2,8 +2,9 @@
 
 import React, { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { CheckCircle2, AlertCircle, Download, LogOut, User } from 'lucide-react';
+import { CheckCircle2, AlertCircle, LogOut, User } from 'lucide-react';
 import { DatePicker } from '@/components/ui/DatePicker';
+import { SmartPlanCard } from '@/components/SmartPlanCard';
 import { createClient } from '@/lib/supabase/client';
 import { useLearningLanguages } from '@/lib/learningLanguages';
 import type { Language } from '@/lib/schemas';
@@ -105,9 +106,11 @@ export default function SettingsPage() {
           Studio Settings
         </h1>
         <p className="mt-1.5 text-sm text-[var(--text-secondary)]">
-          Manage your name, date of birth, and the languages shown across your studio.
+          Manage your profile, learning languages, and daily or weekly study plan.
         </p>
       </section>
+
+      <SmartPlanCard />
 
       <form
         onSubmit={handleSave}
@@ -205,17 +208,16 @@ export default function SettingsPage() {
       </form>
 
       <section className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6 shadow-[var(--shadow-surface)]">
-        <a
-          href="/api/export"
-          className="inline-flex min-h-[40px] items-center gap-2 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-4 py-2 text-xs font-medium text-[var(--text-primary)]"
-        >
-          <Download className="h-4 w-4" />
-          <span>Export Backup (JSON)</span>
-        </a>
+        <div className="space-y-0.5">
+          <h2 className="text-sm font-semibold text-[var(--text-primary)]">Account Session</h2>
+          <p className="text-xs text-[var(--text-secondary)]">
+            Sign out of 17Cadence on this device.
+          </p>
+        </div>
         <button
           type="button"
           onClick={handleSignOut}
-          className="inline-flex min-h-[40px] items-center gap-2 rounded-xl border border-rose-500/30 bg-rose-500/10 px-4 py-2 text-xs font-medium text-rose-600 dark:text-rose-400"
+          className="inline-flex min-h-[40px] items-center gap-2 rounded-xl border border-rose-500/35 bg-rose-500/10 px-4 py-2 text-xs font-medium text-rose-600 transition-colors hover:bg-rose-500/20 dark:text-rose-400"
         >
           <LogOut className="h-4 w-4" />
           <span>Sign Out</span>

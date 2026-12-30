@@ -20,7 +20,6 @@ import {
 import { LanguageLedger, type DailyLogItem } from '@/components/LanguageLedger';
 import { WordOfTheVisit } from '@/components/WordOfTheVisit';
 import { SmartPlanCard } from '@/components/SmartPlanCard';
-import { BrandLoader } from '@/components/BrandLoader';
 import { VoiceSettingsPanel } from '@/components/VoiceSettingsPanel';
 import { TimePicker } from '@/components/ui/TimePicker';
 import { NumberStepper } from '@/components/ui/NumberStepper';
@@ -452,9 +451,7 @@ export default function StudioHomePage() {
     return `${m}:${s}`;
   };
 
-  if (!state) {
-    return <BrandLoader label="Preparing today’s studio..." />;
-  }
+  const isLoadingState = !state;
 
   return (
     <div className="space-y-8">
@@ -526,32 +523,56 @@ export default function StudioHomePage() {
       <section className="grid grid-cols-2 gap-6 border-b border-[var(--border-subtle)] pb-6 md:grid-cols-4 md:gap-0 md:divide-x md:divide-[var(--border-subtle)]">
         <div className="md:pr-6">
           <div className="text-xs text-[var(--text-secondary)]">{t.home.dailyGoal}</div>
-          <div className="mt-1 text-3xl font-semibold tabular-nums">{overallDailyPct}%</div>
+          {isLoadingState ? (
+            <div className="mt-2 h-8 w-16 animate-pulse rounded-lg bg-[var(--bg-elevated)]" />
+          ) : (
+            <div className="mt-1 text-3xl font-semibold tabular-nums">{overallDailyPct}%</div>
+          )}
           <div className="mt-0.5 text-xs text-[var(--text-secondary)]">
-            {todayTotalMinutes} / {dailyGoalTotal} {t.home.minToday}
+            {isLoadingState ? (
+              <span className="inline-block h-3 w-20 animate-pulse rounded bg-[var(--bg-elevated)]" />
+            ) : (
+              `${todayTotalMinutes} / ${dailyGoalTotal} ${t.home.minToday}`
+            )}
           </div>
         </div>
         <div className="md:px-6">
           <div className="text-xs text-[var(--text-secondary)]">{t.home.streak}</div>
-          <div className="mt-1 text-3xl font-semibold tabular-nums">{state?.streakDays ?? 0}d</div>
+          {isLoadingState ? (
+            <div className="mt-2 h-8 w-14 animate-pulse rounded-lg bg-[var(--bg-elevated)]" />
+          ) : (
+            <div className="mt-1 text-3xl font-semibold tabular-nums">{state.streakDays}d</div>
+          )}
           <div className="mt-0.5 text-xs text-[var(--text-secondary)]">
             {last14Days.filter((d) => d.active).length} / 14 {t.home.recentDays}
           </div>
         </div>
         <div className="md:px-6">
           <div className="text-xs text-[var(--text-secondary)]">{t.home.activeOutput}</div>
-          <div className="mt-1 text-3xl font-semibold tabular-nums">
-            {(state?.totals.totalSpeaks ?? 0) + (state?.totals.totalJournals ?? 0)}
-          </div>
+          {isLoadingState ? (
+            <div className="mt-2 h-8 w-12 animate-pulse rounded-lg bg-[var(--bg-elevated)]" />
+          ) : (
+            <div className="mt-1 text-3xl font-semibold tabular-nums">
+              {state.totals.totalSpeaks + state.totals.totalJournals}
+            </div>
+          )}
           <div className="mt-0.5 text-xs text-[var(--text-secondary)]">
-            {state?.totals.totalSpeaks ?? 0} {t.home.speaks} • {state?.totals.totalJournals ?? 0} {t.home.journals}
+            {isLoadingState ? (
+              <span className="inline-block h-3 w-24 animate-pulse rounded bg-[var(--bg-elevated)]" />
+            ) : (
+              `${state.totals.totalSpeaks} ${t.home.speaks} • ${state.totals.totalJournals} ${t.home.journals}`
+            )}
           </div>
         </div>
         <div className="md:pl-6">
           <div className="text-xs text-[var(--text-secondary)]">{t.home.thoughtMastery}</div>
-          <div className="mt-1 text-3xl font-semibold tabular-nums">
-            {state?.totals.masteredCards ?? 0}/{state?.totals.totalCards ?? 0}
-          </div>
+          {isLoadingState ? (
+            <div className="mt-2 h-8 w-16 animate-pulse rounded-lg bg-[var(--bg-elevated)]" />
+          ) : (
+            <div className="mt-1 text-3xl font-semibold tabular-nums">
+              {state.totals.masteredCards}/{state.totals.totalCards}
+            </div>
+          )}
           <div className="mt-0.5 text-xs text-[var(--text-secondary)]">
             {totalDue} {t.home.dueReview}
           </div>

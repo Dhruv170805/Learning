@@ -177,6 +177,35 @@ function ShellInner({ children }: { children: React.ReactNode }) {
     }
   }, [pathname, isAuthPage]);
 
+  const navOrder = [
+    '/',
+    '/learn',
+    '/news',
+    '/speak',
+    '/think',
+    '/write',
+    '/watch',
+    '/bridge',
+    '/ielts',
+    '/awards',
+    '/settings',
+  ];
+  const prevIndexRef = React.useRef<number>(navOrder.indexOf(pathname));
+  const [slideDir, setSlideDir] = useState<'right' | 'left'>('right');
+
+  useEffect(() => {
+    const nextIdx = navOrder.indexOf(pathname);
+    const prevIdx = prevIndexRef.current;
+    if (nextIdx !== -1 && prevIdx !== -1 && nextIdx !== prevIdx) {
+      const dir = nextIdx > prevIdx ? 'right' : 'left';
+      const t = setTimeout(() => setSlideDir(dir), 0);
+      prevIndexRef.current = nextIdx;
+      return () => clearTimeout(t);
+    }
+    if (nextIdx !== -1) prevIndexRef.current = nextIdx;
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [pathname]);
+
   const handleSignOut = async () => {
     await fetch('/api/auth/signout', { method: 'POST' });
     router.push('/login');
@@ -345,7 +374,7 @@ function ShellInner({ children }: { children: React.ReactNode }) {
                 onClick={handleSignOut}
                 aria-label="Sign out"
                 title="Sign out"
-                className="flex h-9 w-9 items-center justify-center rounded-lg text-[var(--text-secondary)] hover:bg-[var(--bg-elevated)] hover:text-[var(--text-primary)]"
+                className="flex h-9 w-9 items-center justify-center rounded-lg text-rose-500 transition-colors hover:bg-rose-500/12 hover:text-rose-600 dark:text-rose-400 dark:hover:text-rose-300"
               >
                 <LogOut className="h-4 w-4" />
               </button>
@@ -392,7 +421,12 @@ function ShellInner({ children }: { children: React.ReactNode }) {
         )}
 
         <main className="mx-auto w-full max-w-6xl flex-1 pt-6 pb-[calc(5.5rem+env(safe-area-inset-bottom))] pl-[max(1rem,env(safe-area-inset-left))] pr-[max(1rem,env(safe-area-inset-right))] sm:px-8 sm:py-8 print:max-w-none print:p-8 print:m-0">
-          {children}
+          <div
+            key={pathname}
+            className={slideDir === 'right' ? 'cadence-slide-right' : 'cadence-slide-left'}
+          >
+            {children}
+          </div>
         </main>
 
         <footer className="print:hidden hidden sm:block border-t border-[var(--border-subtle)] bg-[var(--bg-surface)]/80 backdrop-blur-md">
