@@ -137,7 +137,7 @@ export default function LoginPage() {
         <form onSubmit={handleSubmit} className="space-y-4">
           {mode === 'signup' && (
             <>
-              <label className="block space-y-2 text-xs font-medium text-[var(--text-secondary)]">
+              <label className="flex flex-col gap-2 text-xs font-medium text-[var(--text-secondary)]">
                 <span>Full Name</span>
                 <div className="relative">
                   <User className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--text-secondary)]" />
@@ -153,7 +153,7 @@ export default function LoginPage() {
                 </div>
               </label>
 
-              <label className="block space-y-2 text-xs font-medium text-[var(--text-secondary)]">
+              <label className="flex flex-col gap-2 text-xs font-medium text-[var(--text-secondary)]">
                 <span>Date of Birth (Optional)</span>
                 <div className="relative">
                   <Calendar className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--text-secondary)]" />
@@ -168,7 +168,7 @@ export default function LoginPage() {
             </>
           )}
 
-          <label className="block space-y-2 text-xs font-medium text-[var(--text-secondary)]">
+          <label className="flex flex-col gap-2 text-xs font-medium text-[var(--text-secondary)]">
             <span>Email</span>
             <div className="relative">
               <Mail className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--text-secondary)]" />
@@ -185,7 +185,7 @@ export default function LoginPage() {
           </label>
 
           {mode !== 'forgot' && (
-            <div className="space-y-2">
+            <div className="flex flex-col gap-2">
               <div className="flex items-center justify-between text-xs font-medium text-[var(--text-secondary)]">
                 <label htmlFor="auth-password">Password</label>
                 {mode === 'signin' && (

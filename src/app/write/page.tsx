@@ -211,7 +211,7 @@ export default function WriteStudioPage() {
           { key: 'lineOpinion' as const, label: '4. One opinion', required: false },
           { key: 'lineTomorrow' as const, label: '5. One plan for tomorrow', required: false },
         ].map((f) => (
-          <label key={f.key} className="block space-y-1">
+          <label key={f.key} className="flex flex-col gap-1">
             <span className="text-xs font-medium text-[var(--text-secondary)]">{f.label}</span>
             <input
               type="text"
