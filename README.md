@@ -1,6 +1,6 @@
 # 17Cadence — Personal Trilingual Studio
 
-Private, single-device studio for **speaking clearly**, **thinking directly**, and **writing** in **English, French, and German** (`http://localhost:3005`).
+Private, single-device studio for **speaking clearly**, **thinking directly**, and **writing** in **English, French, and German** (`http://localhost:3007`).
 
 ## Features
 - **Today's Studio (`/`):** Live local clock, 15s auto-save timer, KPI progress strip, 14-day rhythm, daily quote (`/api/quote`), customizable reminders, and voice/speed/pitch preferences.
@@ -17,7 +17,7 @@ Private, single-device studio for **speaking clearly**, **thinking directly**, a
 
 ## Commands
 ```bash
-pnpm --filter learning dev        # Start local studio on :3005
+pnpm --filter learning dev        # Start local studio on :3007
 pnpm --filter learning check-types
 pnpm --filter learning lint
 pnpm --filter learning test

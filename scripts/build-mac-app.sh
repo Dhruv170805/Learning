@@ -44,13 +44,13 @@ set -euo pipefail
 
 export PATH="/opt/homebrew/bin:/usr/local/bin:\$PATH"
 APP_DIR="$APP_DIR"
-URL="http://localhost:3005"
+URL="http://localhost:3007"
 
 mkdir -p "\$APP_DIR/data"
 
 if ! curl -sf "\$URL" >/dev/null 2>&1; then
   cd "\$APP_DIR"
-  nohup ./node_modules/.bin/next start --port 3005 > "\$APP_DIR/data/server.log" 2>&1 &
+  nohup ./node_modules/.bin/next start --port 3007 > "\$APP_DIR/data/server.log" 2>&1 &
   for _ in \$(seq 1 30); do
     if curl -sf "\$URL" >/dev/null 2>&1; then
       break
