@@ -8,14 +8,17 @@ const QuerySchema = z.object({
   source: z
     .enum([
       'bbc',
+      'guardian',
       'toi',
       'ht',
       'france24',
       'rfi',
       'lemonde',
+      'minutes20',
       'tagesschau',
       'dw',
       'spiegel',
+      'zeit',
     ])
     .optional(),
 });

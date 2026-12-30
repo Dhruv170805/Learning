@@ -9,6 +9,7 @@ import {
   Bell,
   LayoutDashboard,
   BookOpen,
+  Tv,
   Newspaper,
   Mic,
   Brain,
@@ -60,6 +61,7 @@ function ShellInner({ children }: { children: React.ReactNode }) {
     { href: '/speak', label: t.nav.speak, icon: Mic },
     { href: '/think', label: t.nav.think, icon: Brain },
     { href: '/write', label: t.nav.write, icon: PenLine },
+    { href: '/watch', label: t.nav.watch, icon: Tv },
     { href: '/bridge', label: t.nav.bridge, icon: GitCompareArrows },
     { href: '/ielts', label: t.nav.ielts, icon: GraduationCap },
     { href: '/awards', label: t.nav.awards, icon: Award },
@@ -151,6 +153,7 @@ function ShellInner({ children }: { children: React.ReactNode }) {
     if (
       pathname === '/' ||
       pathname === '/learn' ||
+      pathname === '/watch' ||
       pathname === '/news' ||
       pathname === '/speak' ||
       pathname === '/think' ||

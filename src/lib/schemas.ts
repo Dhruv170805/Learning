@@ -16,7 +16,7 @@ export const RemindersSchema = z.object({
 export type RemindersConfig = z.infer<typeof RemindersSchema>;
 
 export const ResumeStateSchema = z.object({
-  lastPath: z.enum(['/', '/learn', '/news', '/speak', '/think', '/write', '/bridge', '/awards', '/ielts']),
+  lastPath: z.enum(['/', '/learn', '/watch', '/news', '/speak', '/think', '/write', '/bridge', '/awards', '/ielts']),
   lastLang: LanguageSchema,
   lastPromptIndex: z.number().int().min(0),
   updatedAt: z.string(),

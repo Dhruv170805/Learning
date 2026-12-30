@@ -34,6 +34,7 @@ interface InspectedWord {
 const SOURCES_BY_LANG: Record<Language, Array<{ id: string; label: string }>> = {
   en: [
     { id: 'bbc', label: 'BBC World' },
+    { id: 'guardian', label: 'The Guardian' },
     { id: 'toi', label: 'Times of India' },
     { id: 'ht', label: 'Hindustan Times' },
   ],
@@ -41,11 +42,13 @@ const SOURCES_BY_LANG: Record<Language, Array<{ id: string; label: string }>> = 
     { id: 'france24', label: 'France 24' },
     { id: 'rfi', label: 'RFI Français' },
     { id: 'lemonde', label: 'Le Monde' },
+    { id: 'minutes20', label: '20 Minutes' },
   ],
   de: [
     { id: 'tagesschau', label: 'Tagesschau' },
     { id: 'dw', label: 'Deutsche Welle' },
     { id: 'spiegel', label: 'Der Spiegel' },
+    { id: 'zeit', label: 'Die Zeit' },
   ],
 };
 

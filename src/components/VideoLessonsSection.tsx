@@ -32,7 +32,13 @@ const CHANNEL_OPTIONS: Record<Language, Array<{ id: string; label: string }>> = 
   ],
 };
 
-export function VideoLessonsSection({ lang }: { lang: Language }) {
+export function VideoLessonsSection({
+  lang,
+  standalone = false,
+}: {
+  lang: Language;
+  standalone?: boolean;
+}) {
   const channels = CHANNEL_OPTIONS[lang];
   const [channelId, setChannelId] = useState(channels[0].id);
   const [videos, setVideos] = useState<VideoItem[]>([]);
@@ -99,7 +105,7 @@ export function VideoLessonsSection({ lang }: { lang: Language }) {
   };
 
   return (
-    <section className="space-y-5 border-t border-[var(--border-subtle)] pt-8">
+    <section className={`space-y-5 ${standalone ? '' : 'border-t border-[var(--border-subtle)] pt-8'}`}>
       <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <div className="flex items-center gap-2 text-xs font-medium text-[var(--accent-primary)]">

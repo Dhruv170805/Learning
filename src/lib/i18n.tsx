@@ -7,6 +7,7 @@ export interface UiDictionary {
   nav: {
     today: string;
     learn: string;
+    watch: string;
     news: string;
     speak: string;
     think: string;
@@ -57,6 +58,7 @@ export const UI_COPY: Record<Language, UiDictionary> = {
     nav: {
       today: 'Today',
       learn: 'Learn',
+      watch: 'Watch',
       news: 'News',
       speak: 'Speak',
       think: 'Think',
@@ -105,6 +107,7 @@ export const UI_COPY: Record<Language, UiDictionary> = {
     nav: {
       today: "Aujourd'hui",
       learn: 'Apprendre',
+      watch: 'Vidéos',
       news: 'Actualités',
       speak: 'Parler',
       think: 'Penser',
@@ -153,6 +156,7 @@ export const UI_COPY: Record<Language, UiDictionary> = {
     nav: {
       today: 'Heute',
       learn: 'Lernen',
+      watch: 'Videos',
       news: 'Nachrichten',
       speak: 'Sprechen',
       think: 'Denken',

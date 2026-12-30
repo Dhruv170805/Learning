@@ -1,5 +1,5 @@
-const CACHE_NAME = 'cadence-v2';
-const SHELL_URLS = ['/', '/learn', '/news', '/speak', '/think', '/write', '/bridge', '/ielts', '/awards', '/manifest.webmanifest'];
+const CACHE_NAME = 'cadence-v3';
+const SHELL_URLS = ['/', '/learn', '/watch', '/news', '/speak', '/think', '/write', '/bridge', '/ielts', '/awards', '/manifest.webmanifest'];
 
 self.addEventListener('install', (event) => {
   event.waitUntil(

@@ -2,14 +2,17 @@ import type { Language } from '@/lib/schemas';
 
 export type NewsSourceId =
   | 'bbc'
+  | 'guardian'
   | 'toi'
   | 'ht'
   | 'france24'
   | 'rfi'
   | 'lemonde'
+  | 'minutes20'
   | 'tagesschau'
   | 'dw'
-  | 'spiegel';
+  | 'spiegel'
+  | 'zeit';
 
 export interface NewsArticle {
   title: string;
@@ -24,6 +27,11 @@ const NEWS_FEEDS: Record<NewsSourceId, { url: string; source: string; lang: Lang
   bbc: {
     url: 'https://feeds.bbci.co.uk/news/world/rss.xml',
     source: 'BBC World News',
+    lang: 'en',
+  },
+  guardian: {
+    url: 'https://www.theguardian.com/world/rss',
+    source: 'The Guardian',
     lang: 'en',
   },
   toi: {
@@ -51,6 +59,11 @@ const NEWS_FEEDS: Record<NewsSourceId, { url: string; source: string; lang: Lang
     source: 'Le Monde',
     lang: 'fr',
   },
+  minutes20: {
+    url: 'https://www.20minutes.fr/feeds/rss-une.xml',
+    source: '20 Minutes',
+    lang: 'fr',
+  },
   tagesschau: {
     url: 'https://www.tagesschau.de/xml/rss2/',
     source: 'Tagesschau',
@@ -64,6 +77,11 @@ const NEWS_FEEDS: Record<NewsSourceId, { url: string; source: string; lang: Lang
   spiegel: {
     url: 'https://www.spiegel.de/schlagzeilen/index.rss',
     source: 'Der Spiegel',
+    lang: 'de',
+  },
+  zeit: {
+    url: 'https://newsfeed.zeit.de/index',
+    source: 'Die Zeit',
     lang: 'de',
   },
 };
