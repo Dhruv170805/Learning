@@ -255,7 +255,7 @@ export default function StudioHomePage() {
       await saveReminders({ ...state.reminders, notificationsEnabled: true });
       await sendNativeNotification(
         '17Cadence Alerts Enabled',
-        'OS notifications are ready for macOS, Android, and iOS Home Screen.',
+        'OS notifications are ready for Windows, macOS, Android, and iOS Home Screen.',
         '/'
       );
       return;
