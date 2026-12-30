@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <defs>
+    <linearGradient id="bg" x1="6" y1="4" x2="58" y2="60" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#0D9488"/>
+      <stop offset="55%" stop-color="#0F766E"/>
+      <stop offset="100%" stop-color="#064E3B"/>
+    </linearGradient>
+    <linearGradient id="wave" x1="38" y1="18" x2="52" y2="46" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#99F6E4"/>
+      <stop offset="100%" stop-color="#34D399"/>
+    </linearGradient>
+  </defs>
+  <rect x="2" y="2" width="60" height="60" rx="16" fill="url(#bg)"/>
+  <rect x="2.75" y="2.75" width="58.5" height="58.5" rx="15.25" stroke="white" stroke-opacity="0.16" stroke-width="1.5"/>
+  <!-- Subtle Speech Bubble Frame -->
+  <path d="M14 14H50C52.2 14 54 15.8 54 18V42C54 44.2 52.2 46 50 46H25L16 52V46H14C11.8 46 10 44.2 10 42V18C10 15.8 11.8 14 14 14Z" fill="white" fill-opacity="0.08" stroke="white" stroke-opacity="0.24" stroke-width="1.4"/>
+  <!-- "17" Monogram -->
+  <path d="M16.5 25.5L20.5 22V40" stroke="white" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M25.5 22H35L28.5 40" stroke="white" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- 3 Trilingual Speaking Cadence Bars (EN • FR • DE) -->
+  <line x1="40.5" y1="27" x2="40.5" y2="35" stroke="url(#wave)" stroke-width="3.2" stroke-linecap="round"/>
+  <line x1="45.5" y1="21.5" x2="45.5" y2="40.5" stroke="url(#wave)" stroke-width="3.2" stroke-linecap="round"/>
+  <line x1="50.5" y1="25" x2="50.5" y2="37" stroke="url(#wave)" stroke-opacity="0.82" stroke-width="3.2" stroke-linecap="round"/>
+</svg>

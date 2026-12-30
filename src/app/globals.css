@@ -1,0 +1,106 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* Single Source of Truth (SSoT): Semantic Color & Shadow Tokens */
+:root {
+  --bg-canvas: #f6f8f7;
+  --bg-surface: rgba(255, 255, 255, 0.88);
+  --bg-elevated: rgba(239, 244, 242, 0.88);
+  --text-primary: #18181b;
+  --text-secondary: #52525b;
+  --border-subtle: rgba(15, 118, 110, 0.12);
+
+  --accent-primary: #0f766e;
+  --accent-primary-soft: rgba(15, 118, 110, 0.12);
+  --accent-contrast: #ffffff;
+
+  --lang-en: #2563eb;
+  --lang-fr: #059669;
+  --lang-de: #d97706;
+
+  --shadow-surface: 0 8px 28px -10px rgba(15, 23, 42, 0.08), 0 1px 2px rgba(15, 23, 42, 0.04);
+  --shadow-elevated: 0 16px 40px -14px rgba(15, 23, 42, 0.12), 0 2px 6px rgba(15, 23, 42, 0.05);
+  --shadow-cta: 0 6px 18px -6px rgba(15, 118, 110, 0.42);
+}
+
+.dark {
+  --bg-canvas: #080d0d;
+  --bg-surface: rgba(15, 24, 24, 0.88);
+  --bg-elevated: rgba(22, 34, 34, 0.86);
+  --text-primary: #f4f4f5;
+  --text-secondary: #a1a1aa;
+  --border-subtle: rgba(45, 212, 191, 0.15);
+
+  --accent-primary: #2dd4bf;
+  --accent-primary-soft: rgba(45, 212, 191, 0.14);
+  --accent-contrast: #042f2e;
+
+  --lang-en: #60a5fa;
+  --lang-fr: #34d399;
+  --lang-de: #fbbf24;
+
+  --shadow-surface: 0 10px 30px -12px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+  --shadow-elevated: 0 18px 44px -14px rgba(0, 0, 0, 0.7), inset 0 1px 0 rgba(255, 255, 255, 0.07);
+  --shadow-cta: 0 8px 22px -6px rgba(45, 212, 191, 0.28);
+}
+
+html,
+body {
+  background-color: var(--bg-canvas);
+  color: var(--text-primary);
+  font-family: var(--font-sans), -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+
+.studio-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background: radial-gradient(
+    ellipse 80% 50% at 50% -10%,
+    var(--accent-primary-soft),
+    transparent 70%
+  );
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--font-sans), -apple-system, BlinkMacSystemFont, "SF Pro Display", system-ui, sans-serif;
+  letter-spacing: -0.015em;
+}
+
+.font-editorial {
+  font-family: var(--font-editorial), Georgia, serif;
+}
+
+.font-mono-num {
+  font-family: var(--font-mono), ui-monospace, SFMono-Regular, monospace;
+}
+
+@media (max-width: 640px) {
+  input,
+  textarea,
+  select {
+    font-size: 16px !important;
+  }
+}
+
+@media print {
+  @page {
+    size: landscape;
+    margin: 0;
+  }
+  .studio-backdrop {
+    display: none !important;
+  }
+  html,
+  body {
+    background: #ffffff !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+}
