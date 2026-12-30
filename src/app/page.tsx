@@ -60,25 +60,46 @@ const FALLBACK_QUOTES: Array<{ text: string; author: string }> = [
 
 const WEEKDAY_LETTERS = ['S', 'M', 'T', 'W', 'T', 'F', 'S'];
 
+function getUserTimezoneHour(): number {
+  try {
+    const tz = Intl.DateTimeFormat().resolvedOptions().timeZone;
+    const raw = new Intl.DateTimeFormat('en-US', {
+      hour: '2-digit',
+      hour12: false,
+      timeZone: tz,
+    }).format(new Date());
+    const parsed = Number(raw);
+    return Number.isFinite(parsed) ? parsed % 24 : new Date().getHours();
+  } catch {
+    return new Date().getHours();
+  }
+}
+
 function getDynamicGreeting(hour: number, uiLang: Language, userName: string): string {
   const first = userName.trim().split(/\s+/)[0];
   const suffix = first ? `, ${first}` : '';
   if (uiLang === 'fr') {
     if (hour < 5) return `Session nocturne${suffix}`;
+    if (hour < 9) return `Bon début de matinée${suffix}`;
     if (hour < 12) return `Bonjour${suffix}`;
-    if (hour < 18) return `Bon après-midi${suffix}`;
-    return `Bonsoir${suffix}`;
+    if (hour < 17) return `Bon après-midi${suffix}`;
+    if (hour < 21) return `Bonsoir${suffix}`;
+    return `Douce soirée${suffix}`;
   }
   if (uiLang === 'de') {
     if (hour < 5) return `Späte Lernsession${suffix}`;
+    if (hour < 9) return `Früher Start${suffix}`;
     if (hour < 12) return `Guten Morgen${suffix}`;
-    if (hour < 18) return `Guten Tag${suffix}`;
-    return `Guten Abend${suffix}`;
+    if (hour < 17) return `Guten Tag${suffix}`;
+    if (hour < 21) return `Guten Abend${suffix}`;
+    return `Gute Nacht-Session${suffix}`;
   }
   if (hour < 5) return `Late night session${suffix}`;
+  if (hour < 9) return `Early morning${suffix}`;
   if (hour < 12) return `Good morning${suffix}`;
-  if (hour < 18) return `Good afternoon${suffix}`;
-  return `Good evening${suffix}`;
+  if (hour < 17) return `Good afternoon${suffix}`;
+  if (hour < 21) return `Good evening${suffix}`;
+  return `Calm night session${suffix}`;
 }
 
 export default function StudioHomePage() {
@@ -105,6 +126,7 @@ export default function StudioHomePage() {
         weekday: 'long',
         month: 'long',
         day: 'numeric',
+        timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone,
       })
     : '';
   const [voicesTick, setVoicesTick] = useState(0);
@@ -142,7 +164,7 @@ export default function StudioHomePage() {
       };
     }
     const timer = setTimeout(() => {
-      setLiveHour(new Date().getHours());
+      setLiveHour(getUserTimezoneHour());
       setVoicePrefs(getVoicePrefs());
       loadState().catch(() => {});
       try {
@@ -158,8 +180,8 @@ export default function StudioHomePage() {
       }
     }, 0);
     const hourInterval = setInterval(() => {
-      setLiveHour(new Date().getHours());
-    }, 60_000);
+      setLiveHour(getUserTimezoneHour());
+    }, 30_000);
     return () => {
       clearTimeout(timer);
       clearInterval(hourInterval);

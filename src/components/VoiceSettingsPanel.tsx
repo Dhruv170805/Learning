@@ -1,7 +1,7 @@
 'use client';
 
 import React from 'react';
-import { Volume2 } from 'lucide-react';
+import { ChevronDown, Volume2 } from 'lucide-react';
 import { LANGUAGES } from '@/lib/languages';
 import {
   getVoicesForLanguage,
@@ -37,12 +37,16 @@ export function VoiceSettingsPanel({
   return (
     <details
       data-voices-tick={voicesTick}
-      className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6 shadow-[var(--shadow-surface)] backdrop-blur-xl self-start"
+      className="group rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6 shadow-[var(--shadow-surface)] backdrop-blur-xl self-start"
     >
-      <summary className="cursor-pointer list-none flex items-center justify-between text-sm font-semibold">
+      <summary className="cursor-pointer list-none flex items-center justify-between gap-3 text-sm font-semibold">
         <span>{title}</span>
-        <span className="text-xs font-normal text-[var(--text-secondary)]">
-          {subtitle}
+        <span className="flex items-center gap-2 text-xs font-normal text-[var(--text-secondary)]">
+          <span>{subtitle}</span>
+          <ChevronDown
+            aria-hidden="true"
+            className="h-4 w-4 shrink-0 transition-transform duration-200 group-open:rotate-180"
+          />
         </span>
       </summary>
 
