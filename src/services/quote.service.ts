@@ -1,4 +1,3 @@
-import { getStateValue, setStateValue } from '@/lib/db';
 import { getLocalDateString } from '@/lib/languages';
 
 export interface DailyQuote {
@@ -18,6 +17,8 @@ const FALLBACK_QUOTES: Array<{ text: string; author: string }> = [
   { text: 'A different language is a different vision of life.', author: 'Federico Fellini' },
 ];
 
+let cachedQuote: DailyQuote | null = null;
+
 function pickFallbackForDate(dateStr: string): DailyQuote {
   const dayNum = Number(dateStr.replace(/-/g, '')) || 1;
   const pick = FALLBACK_QUOTES[dayNum % FALLBACK_QUOTES.length];
@@ -26,9 +27,8 @@ function pickFallbackForDate(dateStr: string): DailyQuote {
 
 export async function getDailyQuote(): Promise<DailyQuote> {
   const today = getLocalDateString();
-  const cached = getStateValue<DailyQuote | null>('daily_quote', null);
-  if (cached && cached.date === today && cached.text) {
-    return cached;
+  if (cachedQuote && cachedQuote.date === today) {
+    return cachedQuote;
   }
 
   const controller = new AbortController();
@@ -42,14 +42,13 @@ export async function getDailyQuote(): Promise<DailyQuote> {
       const data = (await res.json()) as Array<{ q?: string; a?: string }>;
       const first = data[0];
       if (first?.q && first?.a) {
-        const quote: DailyQuote = {
+        cachedQuote = {
           date: today,
           text: first.q.trim(),
           author: first.a.trim(),
           source: 'api',
         };
-        setStateValue('daily_quote', quote);
-        return quote;
+        return cachedQuote;
       }
     }
   } catch {
@@ -58,7 +57,6 @@ export async function getDailyQuote(): Promise<DailyQuote> {
     clearTimeout(timeout);
   }
 
-  const fallback = pickFallbackForDate(today);
-  setStateValue('daily_quote', fallback);
-  return fallback;
+  cachedQuote = pickFallbackForDate(today);
+  return cachedQuote;
 }

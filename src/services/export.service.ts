@@ -1,14 +1,23 @@
-import { getDb } from '@/lib/db';
+import type { SupabaseClient } from '@supabase/supabase-js';
 
-export function exportAllProgress() {
-  const db = getDb();
+export async function exportAllProgress(supabase: SupabaseClient, userId: string) {
+  const [appState, dailyLogs, journalEntries, srsCards, bridgeEntries, speakingSessions] =
+    await Promise.all([
+      supabase.from('app_state').select('*').eq('user_id', userId),
+      supabase.from('daily_logs').select('*').eq('user_id', userId).order('date', { ascending: false }),
+      supabase.from('journal_entries').select('*').eq('user_id', userId).order('id', { ascending: false }),
+      supabase.from('srs_cards').select('*').eq('user_id', userId).order('id', { ascending: true }),
+      supabase.from('bridge_entries').select('*').eq('user_id', userId).order('id', { ascending: false }),
+      supabase.from('speaking_sessions').select('*').eq('user_id', userId).order('id', { ascending: false }),
+    ]);
+
   return {
     exportedAt: new Date().toISOString(),
-    appState: db.prepare('SELECT * FROM app_state').all(),
-    dailyLogs: db.prepare('SELECT * FROM daily_logs ORDER BY date DESC').all(),
-    journalEntries: db.prepare('SELECT * FROM journal_entries ORDER BY id DESC').all(),
-    srsCards: db.prepare('SELECT * FROM srs_cards ORDER BY id ASC').all(),
-    bridgeEntries: db.prepare('SELECT * FROM bridge_entries ORDER BY id DESC').all(),
-    speakingSessions: db.prepare('SELECT * FROM speaking_sessions ORDER BY id DESC').all(),
+    appState: appState.data ?? [],
+    dailyLogs: dailyLogs.data ?? [],
+    journalEntries: journalEntries.data ?? [],
+    srsCards: srsCards.data ?? [],
+    bridgeEntries: bridgeEntries.data ?? [],
+    speakingSessions: speakingSessions.data ?? [],
   };
 }

@@ -1,11 +1,12 @@
 import { z } from 'zod';
-import { jsonOk, jsonServerError, jsonValidationError } from '@/lib/http';
+import { jsonOk, jsonServerError, jsonUnauthorized, jsonValidationError } from '@/lib/http';
 import {
   JournalDraftSchema,
   LanguageSchema,
   RemindersSchema,
   ResumeStateSchema,
 } from '@/lib/schemas';
+import { requireAuthenticatedUser } from '@/lib/supabase/server';
 import { getStudioState, patchStudioState } from '@/services/state.service';
 
 const PatchStateSchema = z.object({
@@ -21,7 +22,10 @@ const PatchStateSchema = z.object({
 
 export async function GET() {
   try {
-    return jsonOk(getStudioState());
+    const { supabase, user } = await requireAuthenticatedUser();
+    if (!user) return jsonUnauthorized();
+
+    return jsonOk(await getStudioState(supabase, user.id));
   } catch (err) {
     return jsonServerError(err, 'Failed to load state');
   }
@@ -29,10 +33,13 @@ export async function GET() {
 
 export async function PATCH(request: Request) {
   try {
+    const { supabase, user } = await requireAuthenticatedUser();
+    if (!user) return jsonUnauthorized();
+
     const parsed = PatchStateSchema.safeParse(await request.json());
     if (!parsed.success) return jsonValidationError(parsed.error);
 
-    patchStudioState(parsed.data);
+    await patchStudioState(supabase, user.id, parsed.data);
     return jsonOk({ ok: true });
   } catch (err) {
     return jsonServerError(err, 'Failed to update state');

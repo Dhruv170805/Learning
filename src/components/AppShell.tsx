@@ -2,7 +2,7 @@
 
 import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
-import { usePathname } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
 import {
   Sun,
   Moon,
@@ -15,6 +15,7 @@ import {
   PenLine,
   GitCompareArrows,
   Award,
+  LogOut,
 } from 'lucide-react';
 import { LANGUAGES } from '@/lib/languages';
 import { UiLangProvider, useUiLang } from '@/lib/i18n';
@@ -56,6 +57,8 @@ function SeventeenCadenceLogo() {
 
 function ShellInner({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
+  const router = useRouter();
+  const isLoginPage = pathname === '/login';
   const { uiLang, setUiLang, t } = useUiLang();
   const [dark, setDark] = useState(false);
   const [now, setNow] = useState<Date | null>(null);
@@ -122,6 +125,7 @@ function ShellInner({ children }: { children: React.ReactNode }) {
   }, [reminders]);
 
   useEffect(() => {
+    if (isLoginPage) return;
     fetch('/api/state')
       .then((r) => (r.ok ? r.json() : null))
       .then((data) => {
@@ -145,7 +149,13 @@ function ShellInner({ children }: { children: React.ReactNode }) {
         body: JSON.stringify({ resumeState: { lastPath: pathname } }),
       }).catch(() => {});
     }
-  }, [pathname]);
+  }, [pathname, isLoginPage]);
+
+  const handleSignOut = async () => {
+    await fetch('/api/auth/signout', { method: 'POST' });
+    router.push('/login');
+    router.refresh();
+  };
 
   const toggleTheme = () => {
     const next = !dark;
@@ -157,6 +167,15 @@ function ShellInner({ children }: { children: React.ReactNode }) {
   const timeDisplay = now
     ? now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
     : '--:--';
+
+  if (isLoginPage) {
+    return (
+      <div className="relative min-h-screen flex flex-col">
+        <div className="studio-backdrop" aria-hidden="true" />
+        <main className="relative z-10 flex-1">{children}</main>
+      </div>
+    );
+  }
 
   return (
     <div className="relative min-h-screen flex flex-col">
@@ -193,7 +212,6 @@ function ShellInner({ children }: { children: React.ReactNode }) {
             </nav>
 
             <div className="flex items-center gap-2">
-              {/* UI Language Immersion Switcher */}
               <div
                 role="group"
                 aria-label="Interface language"
@@ -226,12 +244,21 @@ function ShellInner({ children }: { children: React.ReactNode }) {
               >
                 {dark ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
               </button>
+              <button
+                type="button"
+                onClick={handleSignOut}
+                aria-label="Sign out"
+                title="Sign out"
+                className="flex h-9 w-9 items-center justify-center rounded-lg text-[var(--text-secondary)] hover:bg-[var(--bg-elevated)] hover:text-[var(--text-primary)]"
+              >
+                <LogOut className="h-4 w-4" />
+              </button>
             </div>
           </div>
         </header>
 
         {dueBanner && (
-          <div className="mx-auto mt-4 w-full max-w-6xl px-5 sm:px-8">
+          <div className="print:hidden mx-auto mt-4 w-full max-w-6xl px-5 sm:px-8">
             <div className="flex items-center justify-between gap-3 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-4 py-3 text-sm backdrop-blur-md">
               <div className="flex items-center gap-2.5">
                 <Bell className="h-4 w-4 text-[var(--accent-primary)] shrink-0" />
@@ -263,7 +290,6 @@ function ShellInner({ children }: { children: React.ReactNode }) {
           {children}
         </main>
 
-        {/* Desktop & Tablet Editorial Footer */}
         <footer className="print:hidden hidden sm:block border-t border-[var(--border-subtle)] bg-[var(--bg-surface)]/80 backdrop-blur-md">
           <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-8 py-5 text-xs text-[var(--text-secondary)]">
             <div className="flex items-center gap-2.5">
@@ -289,7 +315,6 @@ function ShellInner({ children }: { children: React.ReactNode }) {
           </div>
         </footer>
 
-        {/* Native iPhone / Mobile Bottom Tab Bar */}
         <nav
           aria-label="Mobile"
           className="print:hidden fixed inset-x-0 bottom-0 z-40 flex md:hidden items-center justify-around border-t border-[var(--border-subtle)] bg-[var(--bg-surface)]/95 backdrop-blur-xl pb-[env(safe-area-inset-bottom)]"

@@ -5,6 +5,10 @@ export function jsonOk<T>(data: T, status: number = 200): NextResponse {
   return NextResponse.json(data, { status });
 }
 
+export function jsonUnauthorized(): NextResponse {
+  return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+}
+
 export function jsonValidationError(error: ZodError): NextResponse {
   return NextResponse.json({ error: error.flatten() }, { status: 400 });
 }

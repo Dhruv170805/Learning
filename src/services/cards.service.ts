@@ -1,63 +1,79 @@
-import { getDb } from '@/lib/db';
+import type { SupabaseClient } from '@supabase/supabase-js';
 import { calculateNextSrs } from '@/lib/srs';
 import type { Gender, Language } from '@/lib/schemas';
 
-export function listSrsCards(filters: { lang?: Language; dueOnly?: boolean }) {
-  const db = getDb();
-  const conditions: string[] = [];
-  const params: unknown[] = [];
+export async function listSrsCards(
+  supabase: SupabaseClient,
+  userId: string,
+  filters: { lang?: Language; dueOnly?: boolean }
+) {
+  let query = supabase
+    .from('srs_cards')
+    .select('*')
+    .eq('user_id', userId)
+    .order('next_review_at', { ascending: true })
+    .order('id', { ascending: true });
 
   if (filters.lang) {
-    conditions.push('lang = ?');
-    params.push(filters.lang);
+    query = query.eq('lang', filters.lang);
   }
   if (filters.dueOnly) {
-    conditions.push('next_review_at <= ?');
-    params.push(new Date().toISOString());
+    query = query.lte('next_review_at', new Date().toISOString());
   }
 
-  const where = conditions.length > 0 ? `WHERE ${conditions.join(' AND ')}` : '';
-  return db
-    .prepare(`SELECT * FROM srs_cards ${where} ORDER BY next_review_at ASC, id ASC`)
-    .all(...params);
+  const { data, error } = await query;
+  if (error) throw new Error(error.message);
+  return data ?? [];
 }
 
-export function createSrsCard(input: {
-  lang: Language;
-  conceptLabel: string;
-  conceptCategory: string;
-  targetPhrase: string;
-  gender: Gender;
-  clarityTip: string;
-  exampleSentence: string;
-}): number | bigint {
-  const now = new Date().toISOString();
-  const result = getDb()
-    .prepare(
-      `INSERT INTO srs_cards (
-        lang, concept_label, concept_category, target_phrase, gender,
-        clarity_tip, example_sentence, ease_factor, interval_days,
-        repetitions, next_review_at
-      ) VALUES (?, ?, ?, ?, ?, ?, ?, 2.5, 0, 0, ?)`
-    )
-    .run(
-      input.lang,
-      input.conceptLabel,
-      input.conceptCategory,
-      input.targetPhrase,
-      input.gender,
-      input.clarityTip,
-      input.exampleSentence,
-      now
-    );
-  return result.lastInsertRowid;
+export async function createSrsCard(
+  supabase: SupabaseClient,
+  userId: string,
+  input: {
+    lang: Language;
+    conceptLabel: string;
+    conceptCategory: string;
+    targetPhrase: string;
+    gender: Gender;
+    clarityTip: string;
+    exampleSentence: string;
+  }
+): Promise<number> {
+  const { data, error } = await supabase
+    .from('srs_cards')
+    .insert({
+      user_id: userId,
+      lang: input.lang,
+      concept_label: input.conceptLabel,
+      concept_category: input.conceptCategory,
+      target_phrase: input.targetPhrase,
+      gender: input.gender,
+      clarity_tip: input.clarityTip,
+      example_sentence: input.exampleSentence,
+      ease_factor: 2.5,
+      interval_days: 0,
+      repetitions: 0,
+      next_review_at: new Date().toISOString(),
+    })
+    .select('id')
+    .single();
+
+  if (error) throw new Error(error.message);
+  return data.id;
 }
 
-export function reviewSrsCard(id: number, quality: number) {
-  const db = getDb();
-  const card = db.prepare('SELECT * FROM srs_cards WHERE id = ?').get(id) as
-    | { ease_factor: number; interval_days: number; repetitions: number }
-    | undefined;
+export async function reviewSrsCard(
+  supabase: SupabaseClient,
+  userId: string,
+  id: number,
+  quality: number
+) {
+  const { data: card } = await supabase
+    .from('srs_cards')
+    .select('ease_factor, interval_days, repetitions')
+    .eq('user_id', userId)
+    .eq('id', id)
+    .maybeSingle();
 
   if (!card) return null;
 
@@ -72,18 +88,18 @@ export function reviewSrsCard(id: number, quality: number) {
     now
   );
 
-  db.prepare(
-    `UPDATE srs_cards
-     SET ease_factor = ?, interval_days = ?, repetitions = ?, next_review_at = ?, last_reviewed_at = ?
-     WHERE id = ?`
-  ).run(
-    next.easeFactor,
-    next.intervalDays,
-    next.repetitions,
-    next.nextReviewAt,
-    now.toISOString(),
-    id
-  );
+  const { error } = await supabase
+    .from('srs_cards')
+    .update({
+      ease_factor: next.easeFactor,
+      interval_days: next.intervalDays,
+      repetitions: next.repetitions,
+      next_review_at: next.nextReviewAt,
+      last_reviewed_at: now.toISOString(),
+    })
+    .eq('user_id', userId)
+    .eq('id', id);
 
+  if (error) throw new Error(error.message);
   return next;
 }

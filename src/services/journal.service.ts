@@ -1,5 +1,6 @@
-import { getDb, getStateValue, setStateValue } from '@/lib/db';
+import type { SupabaseClient } from '@supabase/supabase-js';
 import type { JournalDraft, Language } from '@/lib/schemas';
+import { getUserStateValue, setUserStateValue } from './state.service';
 
 const EMPTY_DRAFT: JournalDraft = {
   lineHappened: '',
@@ -9,56 +10,69 @@ const EMPTY_DRAFT: JournalDraft = {
   lineTomorrow: '',
 };
 
-export function listJournalEntries(lang?: string, limit: number = 30) {
-  const db = getDb();
+export async function listJournalEntries(
+  supabase: SupabaseClient,
+  userId: string,
+  lang?: string,
+  limit: number = 30
+) {
+  let query = supabase
+    .from('journal_entries')
+    .select('*')
+    .eq('user_id', userId)
+    .order('id', { ascending: false })
+    .limit(limit);
+
   if (lang) {
-    return db
-      .prepare('SELECT * FROM journal_entries WHERE lang = ? ORDER BY id DESC LIMIT ?')
-      .all(lang, limit);
+    query = query.eq('lang', lang);
   }
-  return db
-    .prepare('SELECT * FROM journal_entries ORDER BY id DESC LIMIT ?')
-    .all(limit);
+
+  const { data, error } = await query;
+  if (error) throw new Error(error.message);
+  return data ?? [];
 }
 
-export function createJournalEntry(input: {
-  date: string;
-  lang: Language;
-  lineHappened: string;
-  lineFelt: string;
-  lineLearned: string;
-  lineOpinion: string;
-  lineTomorrow: string;
-  correctedText: string;
-}): number | bigint {
-  const db = getDb();
-  const now = new Date().toISOString();
+export async function createJournalEntry(
+  supabase: SupabaseClient,
+  userId: string,
+  input: {
+    date: string;
+    lang: Language;
+    lineHappened: string;
+    lineFelt: string;
+    lineLearned: string;
+    lineOpinion: string;
+    lineTomorrow: string;
+    correctedText: string;
+  }
+): Promise<number> {
+  const { data, error } = await supabase
+    .from('journal_entries')
+    .insert({
+      user_id: userId,
+      date: input.date,
+      lang: input.lang,
+      line_happened: input.lineHappened,
+      line_felt: input.lineFelt,
+      line_learned: input.lineLearned,
+      line_opinion: input.lineOpinion,
+      line_tomorrow: input.lineTomorrow,
+      corrected_text: input.correctedText,
+      created_at: new Date().toISOString(),
+    })
+    .select('id')
+    .single();
 
-  const result = db
-    .prepare(
-      `INSERT INTO journal_entries (
-        date, lang, line_happened, line_felt, line_learned, line_opinion, line_tomorrow, corrected_text, created_at
-      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`
-    )
-    .run(
-      input.date,
-      input.lang,
-      input.lineHappened,
-      input.lineFelt,
-      input.lineLearned,
-      input.lineOpinion,
-      input.lineTomorrow,
-      input.correctedText,
-      now
-    );
+  if (error) throw new Error(error.message);
 
-  const drafts = getStateValue<Record<Language, JournalDraft>>('journal_drafts', {
-    en: EMPTY_DRAFT,
-    fr: EMPTY_DRAFT,
-    de: EMPTY_DRAFT,
-  });
+  const drafts = await getUserStateValue<Record<Language, JournalDraft>>(
+    supabase,
+    userId,
+    'journal_drafts',
+    { en: EMPTY_DRAFT, fr: EMPTY_DRAFT, de: EMPTY_DRAFT }
+  );
   drafts[input.lang] = EMPTY_DRAFT;
-  setStateValue('journal_drafts', drafts);
+  await setUserStateValue(supabase, userId, 'journal_drafts', drafts);
 
-  return result.lastInsertRowid;
+  return data.id;
 }

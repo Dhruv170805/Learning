@@ -1,21 +1,39 @@
-import { getDb } from '@/lib/db';
+import type { SupabaseClient } from '@supabase/supabase-js';
 
-export function listBridgeEntries() {
-  return getDb().prepare('SELECT * FROM bridge_entries ORDER BY id DESC').all();
+export async function listBridgeEntries(supabase: SupabaseClient, userId: string) {
+  const { data, error } = await supabase
+    .from('bridge_entries')
+    .select('*')
+    .eq('user_id', userId)
+    .order('id', { ascending: false });
+
+  if (error) throw new Error(error.message);
+  return data ?? [];
 }
 
-export function createBridgeEntry(input: {
-  topic: string;
-  enText: string;
-  frText: string;
-  deText: string;
-}): number | bigint {
-  const now = new Date().toISOString();
-  const result = getDb()
-    .prepare(
-      `INSERT INTO bridge_entries (topic, en_text, fr_text, de_text, created_at)
-       VALUES (?, ?, ?, ?, ?)`
-    )
-    .run(input.topic, input.enText, input.frText, input.deText, now);
-  return result.lastInsertRowid;
+export async function createBridgeEntry(
+  supabase: SupabaseClient,
+  userId: string,
+  input: {
+    topic: string;
+    enText: string;
+    frText: string;
+    deText: string;
+  }
+): Promise<number> {
+  const { data, error } = await supabase
+    .from('bridge_entries')
+    .insert({
+      user_id: userId,
+      topic: input.topic,
+      en_text: input.enText,
+      fr_text: input.frText,
+      de_text: input.deText,
+      created_at: new Date().toISOString(),
+    })
+    .select('id')
+    .single();
+
+  if (error) throw new Error(error.message);
+  return data.id;
 }

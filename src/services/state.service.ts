@@ -1,5 +1,6 @@
-import { getDb, getStateValue, setStateValue } from '@/lib/db';
+import type { SupabaseClient } from '@supabase/supabase-js';
 import { getLocalDateString } from '@/lib/languages';
+import { STARTER_BRIDGES, STARTER_CARDS } from '@/lib/seed';
 import type {
   JournalDraft,
   Language,
@@ -44,88 +45,196 @@ export function computeStreak(datesWithActivity: string[], today: string): numbe
   return streak;
 }
 
-export function getStudioState() {
-  const db = getDb();
+export async function getUserStateValue<T>(
+  supabase: SupabaseClient,
+  userId: string,
+  key: string,
+  fallback: T
+): Promise<T> {
+  const { data } = await supabase
+    .from('app_state')
+    .select('value')
+    .eq('user_id', userId)
+    .eq('key', key)
+    .maybeSingle();
+
+  if (!data || data.value === undefined || data.value === null) {
+    return fallback;
+  }
+  return data.value as T;
+}
+
+export async function setUserStateValue(
+  supabase: SupabaseClient,
+  userId: string,
+  key: string,
+  value: unknown
+): Promise<void> {
+  const { error } = await supabase.from('app_state').upsert(
+    {
+      user_id: userId,
+      key,
+      value,
+      updated_at: new Date().toISOString(),
+    },
+    { onConflict: 'user_id,key' }
+  );
+  if (error) throw new Error(error.message);
+}
+
+async function ensureStarterData(supabase: SupabaseClient, userId: string): Promise<void> {
+  const nowIso = new Date().toISOString();
+
+  const [{ count: cardCount }, { count: bridgeCount }] = await Promise.all([
+    supabase
+      .from('srs_cards')
+      .select('*', { count: 'exact', head: true })
+      .eq('user_id', userId),
+    supabase
+      .from('bridge_entries')
+      .select('*', { count: 'exact', head: true })
+      .eq('user_id', userId),
+  ]);
+
+  if ((cardCount ?? 0) === 0) {
+    await supabase.from('srs_cards').insert(
+      STARTER_CARDS.map((card) => ({
+        user_id: userId,
+        lang: card.lang,
+        concept_label: card.conceptLabel,
+        concept_category: card.conceptCategory,
+        target_phrase: card.targetPhrase,
+        gender: card.gender,
+        clarity_tip: card.clarityTip,
+        example_sentence: card.exampleSentence,
+        ease_factor: 2.5,
+        interval_days: 0,
+        repetitions: 0,
+        next_review_at: nowIso,
+      }))
+    );
+  }
+
+  if ((bridgeCount ?? 0) === 0) {
+    await supabase.from('bridge_entries').insert(
+      STARTER_BRIDGES.map((b) => ({
+        user_id: userId,
+        topic: b.topic,
+        en_text: b.enText,
+        fr_text: b.frText,
+        de_text: b.deText,
+        created_at: nowIso,
+      }))
+    );
+  }
+}
+
+export async function getStudioState(supabase: SupabaseClient, userId: string) {
+  await ensureStarterData(supabase, userId);
+
   const today = getLocalDateString();
   const nowIso = new Date().toISOString();
 
-  const reminders = getStateValue<RemindersConfig>('reminders', DEFAULT_REMINDERS);
-  const resumeState = getStateValue<ResumeState>('resume_state', {
-    lastPath: '/',
-    lastLang: 'en',
-    lastPromptIndex: 0,
-    updatedAt: nowIso,
-  });
+  const [
+    reminders,
+    resumeState,
+    journalDrafts,
+    todayLogsRes,
+    allLogsRes,
+    cardsRes,
+    journalsCountRes,
+    speaksCountRes,
+    bridgesCountRes,
+  ] = await Promise.all([
+    getUserStateValue<RemindersConfig>(supabase, userId, 'reminders', DEFAULT_REMINDERS),
+    getUserStateValue<ResumeState>(supabase, userId, 'resume_state', {
+      lastPath: '/',
+      lastLang: 'en',
+      lastPromptIndex: 0,
+      updatedAt: nowIso,
+    }),
+    getUserStateValue<Record<Language, JournalDraft>>(supabase, userId, 'journal_drafts', {
+      en: EMPTY_DRAFT,
+      fr: EMPTY_DRAFT,
+      de: EMPTY_DRAFT,
+    }),
+    supabase
+      .from('daily_logs')
+      .select('lang, seconds_practiced, speaking_done, clarity_done, thought_done, writing_done')
+      .eq('user_id', userId)
+      .eq('date', today),
+    supabase
+      .from('daily_logs')
+      .select('date, seconds_practiced, speaking_done, writing_done, thought_done')
+      .eq('user_id', userId),
+    supabase
+      .from('srs_cards')
+      .select('lang, repetitions, next_review_at')
+      .eq('user_id', userId),
+    supabase.from('journal_entries').select('*', { count: 'exact', head: true }).eq('user_id', userId),
+    supabase.from('speaking_sessions').select('*', { count: 'exact', head: true }).eq('user_id', userId),
+    supabase.from('bridge_entries').select('*', { count: 'exact', head: true }).eq('user_id', userId),
+  ]);
 
-  const journalDrafts = getStateValue<Record<Language, JournalDraft>>('journal_drafts', {
-    en: EMPTY_DRAFT,
-    fr: EMPTY_DRAFT,
-    de: EMPTY_DRAFT,
-  });
+  const allLogs = allLogsRes.data ?? [];
+  const activityDates = allLogs
+    .filter((r) => r.seconds_practiced > 0 || r.speaking_done || r.writing_done || r.thought_done)
+    .map((r) => r.date as string);
+  const totalSeconds = allLogs.reduce((sum, r) => sum + (Number(r.seconds_practiced) || 0), 0);
 
-  const todayLogs = db
-    .prepare(
-      'SELECT lang, seconds_practiced, speaking_done, clarity_done, thought_done, writing_done FROM daily_logs WHERE date = ?'
-    )
-    .all(today);
-
-  const activityDates = db
-    .prepare(
-      'SELECT DISTINCT date FROM daily_logs WHERE seconds_practiced > 0 OR speaking_done = 1 OR writing_done = 1 OR thought_done = 1'
-    )
-    .all() as Array<{ date: string }>;
-
-  const streakDays = computeStreak(
-    activityDates.map((r) => r.date),
-    today
-  );
-
-  const dueRows = db
-    .prepare('SELECT lang, COUNT(*) as count FROM srs_cards WHERE next_review_at <= ? GROUP BY lang')
-    .all(nowIso) as Array<{ lang: Language; count: number }>;
-
+  const cards = cardsRes.data ?? [];
   const dueByLang: Record<Language, number> = { en: 0, fr: 0, de: 0 };
-  for (const row of dueRows) {
-    dueByLang[row.lang] = row.count;
+  let masteredCards = 0;
+  for (const c of cards) {
+    if ((c.repetitions ?? 0) >= 2) masteredCards += 1;
+    if (c.next_review_at && c.next_review_at <= nowIso) {
+      dueByLang[c.lang as Language] += 1;
+    }
   }
-
-  const totals = db
-    .prepare(
-      `SELECT
-        (SELECT COALESCE(SUM(seconds_practiced), 0) FROM daily_logs) as totalSeconds,
-        (SELECT COUNT(*) FROM journal_entries) as totalJournals,
-        (SELECT COUNT(*) FROM speaking_sessions) as totalSpeaks,
-        (SELECT COUNT(*) FROM bridge_entries) as totalBridges,
-        (SELECT COUNT(*) FROM srs_cards) as totalCards,
-        (SELECT COUNT(*) FROM srs_cards WHERE repetitions >= 2) as masteredCards`
-    )
-    .get();
 
   return {
     today,
     reminders,
     resumeState,
     journalDrafts,
-    todayLogs,
-    streakDays,
+    todayLogs: (todayLogsRes.data ?? []).map((row) => ({
+      lang: row.lang,
+      seconds_practiced: row.seconds_practiced,
+      speaking_done: row.speaking_done ? 1 : 0,
+      clarity_done: row.clarity_done ? 1 : 0,
+      thought_done: row.thought_done ? 1 : 0,
+      writing_done: row.writing_done ? 1 : 0,
+    })),
+    streakDays: computeStreak(activityDates, today),
     dueByLang,
-    totals,
+    totals: {
+      totalSeconds,
+      totalJournals: journalsCountRes.count ?? 0,
+      totalSpeaks: speaksCountRes.count ?? 0,
+      totalBridges: bridgesCountRes.count ?? 0,
+      totalCards: cards.length,
+      masteredCards,
+    },
   };
 }
 
-export function patchStudioState(input: {
-  resumeState?: Partial<ResumeState>;
-  reminders?: RemindersConfig;
-  journalDraft?: { lang: Language; draft: JournalDraft };
-}): void {
+export async function patchStudioState(
+  supabase: SupabaseClient,
+  userId: string,
+  input: {
+    resumeState?: Partial<ResumeState>;
+    reminders?: RemindersConfig;
+    journalDraft?: { lang: Language; draft: JournalDraft };
+  }
+): Promise<void> {
   if (input.resumeState) {
-    const current = getStateValue<ResumeState>('resume_state', {
+    const current = await getUserStateValue<ResumeState>(supabase, userId, 'resume_state', {
       lastPath: '/',
       lastLang: 'en',
       lastPromptIndex: 0,
       updatedAt: new Date().toISOString(),
     });
-    setStateValue('resume_state', {
+    await setUserStateValue(supabase, userId, 'resume_state', {
       ...current,
       ...input.resumeState,
       updatedAt: new Date().toISOString(),
@@ -133,16 +242,17 @@ export function patchStudioState(input: {
   }
 
   if (input.reminders) {
-    setStateValue('reminders', input.reminders);
+    await setUserStateValue(supabase, userId, 'reminders', input.reminders);
   }
 
   if (input.journalDraft) {
-    const drafts = getStateValue<Record<Language, JournalDraft>>('journal_drafts', {
-      en: EMPTY_DRAFT,
-      fr: EMPTY_DRAFT,
-      de: EMPTY_DRAFT,
-    });
+    const drafts = await getUserStateValue<Record<Language, JournalDraft>>(
+      supabase,
+      userId,
+      'journal_drafts',
+      { en: EMPTY_DRAFT, fr: EMPTY_DRAFT, de: EMPTY_DRAFT }
+    );
     drafts[input.journalDraft.lang] = input.journalDraft.draft;
-    setStateValue('journal_drafts', drafts);
+    await setUserStateValue(supabase, userId, 'journal_drafts', drafts);
   }
 }
