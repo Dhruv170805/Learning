@@ -107,7 +107,7 @@ export default function TrilingualBridgePage() {
 
   return (
     <div className="space-y-8">
-      <section className="flex flex-col gap-3 border-b border-[var(--border-subtle)] pb-6 sm:flex-row sm:items-end sm:justify-between">
+      <section className="flex flex-col gap-4 border-b border-[var(--border-subtle)] pb-6 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <h1 className="text-3xl font-semibold tracking-tight">Trilingual Bridge</h1>
           <p className="mt-1 text-sm text-[var(--text-secondary)]">

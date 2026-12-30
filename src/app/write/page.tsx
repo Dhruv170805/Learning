@@ -293,7 +293,7 @@ export default function WriteStudioPage() {
       {entries.length > 0 && (
         <section className="space-y-2">
           <h2 className="text-sm font-semibold text-[var(--text-secondary)]">Past Entries</h2>
-          <div className="divide-y divide-[var(--border-subtle)] rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-5 backdrop-blur-xl">
+          <div className="divide-y divide-[var(--border-subtle)] rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-6 backdrop-blur-xl">
             {entries.slice(0, 6).map((entry) => (
               <div key={entry.id} className="flex items-start justify-between gap-4 py-4 text-sm">
                 <div className="space-y-1">

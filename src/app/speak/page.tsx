@@ -355,7 +355,7 @@ export default function SpeakLabPage() {
       {sessions.length > 0 && (
         <section className="space-y-2">
           <h2 className="text-sm font-semibold text-[var(--text-secondary)]">Recent Sessions</h2>
-          <div className="divide-y divide-[var(--border-subtle)] rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-5 backdrop-blur-xl">
+          <div className="divide-y divide-[var(--border-subtle)] rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-6 backdrop-blur-xl">
             {sessions.slice(0, 5).map((s) => (
               <div key={s.id} className="flex items-center justify-between gap-4 py-3 text-sm">
                 <span className="truncate">

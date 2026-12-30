@@ -185,7 +185,7 @@ export default function AwardsPage() {
   };
 
   return (
-    <div className="space-y-10">
+    <div className="space-y-8">
       <section className="print:hidden flex flex-col gap-4 border-b border-[var(--border-subtle)] pb-6 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <h1 className="text-3xl font-semibold tracking-tight">Milestones &amp; Certificates</h1>
@@ -213,7 +213,7 @@ export default function AwardsPage() {
           return (
             <div
               key={m.id}
-              className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5 shadow-[var(--shadow-surface)] backdrop-blur-xl space-y-3"
+              className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6 shadow-[var(--shadow-surface)] backdrop-blur-xl space-y-3"
             >
               <div className="flex items-start justify-between gap-2">
                 <div>

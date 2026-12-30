@@ -35,7 +35,7 @@ export function VoiceSettingsPanel({
   return (
     <details
       data-voices-tick={voicesTick}
-      className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5 shadow-[var(--shadow-surface)] backdrop-blur-xl self-start"
+      className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6 shadow-[var(--shadow-surface)] backdrop-blur-xl self-start"
     >
       <summary className="cursor-pointer list-none flex items-center justify-between text-sm font-semibold">
         <span>{title}</span>

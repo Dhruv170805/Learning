@@ -252,7 +252,7 @@ export default function LiveNewsPage() {
       )}
 
       {inspected && (
-        <section className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5 shadow-[var(--shadow-surface)] backdrop-blur-xl space-y-3">
+        <section className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6 shadow-[var(--shadow-surface)] backdrop-blur-xl space-y-3">
           <div className="flex items-start justify-between gap-4">
             <div>
               <div className="flex items-center gap-2">

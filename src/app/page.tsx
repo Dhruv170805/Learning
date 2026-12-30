@@ -326,8 +326,8 @@ export default function StudioHomePage() {
   };
 
   return (
-    <div className="space-y-12">
-      <section className="flex flex-col gap-6 border-b border-[var(--border-subtle)] pb-8 sm:flex-row sm:items-end sm:justify-between">
+    <div className="space-y-8">
+      <section className="flex flex-col gap-4 border-b border-[var(--border-subtle)] pb-6 sm:flex-row sm:items-end sm:justify-between">
         <div className="space-y-2.5 max-w-2xl">
           <time
             dateTime={state?.today}
@@ -382,7 +382,7 @@ export default function StudioHomePage() {
       </section>
 
       {/* Open Horizontal KPI Strip */}
-      <section className="grid grid-cols-2 gap-6 border-b border-[var(--border-subtle)] pb-8 md:grid-cols-4 md:gap-0 md:divide-x md:divide-[var(--border-subtle)]">
+      <section className="grid grid-cols-2 gap-6 border-b border-[var(--border-subtle)] pb-6 md:grid-cols-4 md:gap-0 md:divide-x md:divide-[var(--border-subtle)]">
         <div className="md:pr-6">
           <div className="text-xs text-[var(--text-secondary)]">{t.home.dailyGoal}</div>
           <div className="mt-1 text-3xl font-semibold tabular-nums">{overallDailyPct}%</div>
