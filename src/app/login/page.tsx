@@ -109,23 +109,23 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="flex min-h-[100dvh] flex-col items-center justify-center px-4 py-8 gap-6">
-      <div className="w-full max-w-md rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-8 shadow-[var(--shadow-elevated)] backdrop-blur-xl space-y-6">
-        <div className="space-y-3 text-center">
-          <div className="flex justify-center">
+    <div className="flex min-h-[100dvh] flex-col items-center justify-center px-4 pt-[calc(2rem+env(safe-area-inset-top))] pb-[calc(2rem+env(safe-area-inset-bottom))] gap-6 sm:px-6">
+      <div className="w-full max-w-md rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6 shadow-[var(--shadow-elevated)] backdrop-blur-xl space-y-6 sm:p-8">
+        <div className="space-y-2 text-center">
+          <div className="mb-4 flex justify-center">
             <BrandLogo size={48} />
           </div>
           <div className="text-xs font-semibold uppercase tracking-[0.2em] text-[var(--accent-primary)]">
             17Cadence
           </div>
-          <h1 className="font-editorial text-4xl font-normal tracking-[-0.01em]">
+          <h1 className="font-editorial text-4xl font-normal leading-[1.1] tracking-[-0.01em]">
             {mode === 'signin'
               ? 'Welcome back'
               : mode === 'signup'
                 ? 'Create your studio'
                 : 'Reset password'}
           </h1>
-          <p className="text-sm text-[var(--text-secondary)]">
+          <p className="text-sm leading-relaxed text-[var(--text-secondary)]">
             {mode === 'signin'
               ? 'Sign in to sync your English, French, and German progress across devices.'
               : mode === 'signup'
@@ -137,10 +137,10 @@ export default function LoginPage() {
         <form onSubmit={handleSubmit} className="space-y-4">
           {mode === 'signup' && (
             <>
-              <label className="block space-y-1.5 text-xs font-medium text-[var(--text-secondary)]">
+              <label className="block space-y-2 text-xs font-medium text-[var(--text-secondary)]">
                 <span>Full Name</span>
                 <div className="relative">
-                  <User className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--text-secondary)]" />
+                  <User className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--text-secondary)]" />
                   <input
                     type="text"
                     required
@@ -148,30 +148,30 @@ export default function LoginPage() {
                     value={fullName}
                     onChange={(e) => setFullName(e.target.value)}
                     placeholder="Your name (used on certificates)"
-                    className="w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] py-2.5 pl-10 pr-3 text-sm text-[var(--text-primary)]"
+                    className="min-h-[44px] w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] py-2.5 pl-10 pr-4 text-sm text-[var(--text-primary)]"
                   />
                 </div>
               </label>
 
-              <label className="block space-y-1.5 text-xs font-medium text-[var(--text-secondary)]">
+              <label className="block space-y-2 text-xs font-medium text-[var(--text-secondary)]">
                 <span>Date of Birth (Optional)</span>
                 <div className="relative">
-                  <Calendar className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--text-secondary)]" />
+                  <Calendar className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--text-secondary)]" />
                   <input
                     type="date"
                     value={dob}
                     onChange={(e) => setDob(e.target.value)}
-                    className="w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] py-2.5 pl-10 pr-3 text-sm text-[var(--text-primary)]"
+                    className="min-h-[44px] w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] py-2.5 pl-10 pr-4 text-sm text-[var(--text-primary)]"
                   />
                 </div>
               </label>
             </>
           )}
 
-          <label className="block space-y-1.5 text-xs font-medium text-[var(--text-secondary)]">
+          <label className="block space-y-2 text-xs font-medium text-[var(--text-secondary)]">
             <span>Email</span>
             <div className="relative">
-              <Mail className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--text-secondary)]" />
+              <Mail className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--text-secondary)]" />
               <input
                 type="email"
                 required
@@ -179,7 +179,7 @@ export default function LoginPage() {
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="you@example.com"
-                className="w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] py-2.5 pl-10 pr-3 text-sm text-[var(--text-primary)]"
+                className="min-h-[44px] w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] py-2.5 pl-10 pr-4 text-sm text-[var(--text-primary)]"
               />
             </div>
           </label>
@@ -199,7 +199,7 @@ export default function LoginPage() {
                 )}
               </div>
               <div className="relative">
-                <Lock className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--text-secondary)]" />
+                <Lock className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--text-secondary)]" />
                 <input
                   id="auth-password"
                   type="password"
@@ -209,14 +209,14 @@ export default function LoginPage() {
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder="Minimum 6 characters"
-                  className="w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] py-2.5 pl-10 pr-3 text-sm text-[var(--text-primary)]"
+                  className="min-h-[44px] w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] py-2.5 pl-10 pr-4 text-sm text-[var(--text-primary)]"
                 />
               </div>
             </div>
           )}
 
           {mode === 'signin' && (
-            <label className="flex items-center gap-2 text-xs text-[var(--text-secondary)] cursor-pointer select-none">
+            <label className="flex min-h-[32px] items-center gap-2 py-1 text-xs text-[var(--text-secondary)] cursor-pointer select-none">
               <input
                 type="checkbox"
                 checked={rememberMe}
@@ -259,7 +259,7 @@ export default function LoginPage() {
           </button>
         </form>
 
-        <div className="border-t border-[var(--border-subtle)] pt-4 text-center text-xs text-[var(--text-secondary)]">
+        <div className="border-t border-[var(--border-subtle)] pt-6 text-center text-xs text-[var(--text-secondary)]">
           {mode === 'forgot' ? (
             <button
               type="button"

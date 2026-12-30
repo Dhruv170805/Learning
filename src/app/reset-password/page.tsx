@@ -46,28 +46,28 @@ export default function ResetPasswordPage() {
   };
 
   return (
-    <div className="flex min-h-[100dvh] flex-col items-center justify-center px-4 py-8 gap-6">
-      <div className="w-full max-w-md rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-8 shadow-[var(--shadow-elevated)] backdrop-blur-xl space-y-6">
-        <div className="space-y-3 text-center">
-          <div className="flex justify-center">
+    <div className="flex min-h-[100dvh] flex-col items-center justify-center px-4 pt-[calc(2rem+env(safe-area-inset-top))] pb-[calc(2rem+env(safe-area-inset-bottom))] gap-6 sm:px-6">
+      <div className="w-full max-w-md rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6 shadow-[var(--shadow-elevated)] backdrop-blur-xl space-y-6 sm:p-8">
+        <div className="space-y-2 text-center">
+          <div className="mb-4 flex justify-center">
             <BrandLogo size={48} />
           </div>
           <div className="text-xs font-semibold uppercase tracking-[0.2em] text-[var(--accent-primary)]">
             17Cadence
           </div>
-          <h1 className="font-editorial text-4xl font-normal tracking-[-0.01em]">
+          <h1 className="font-editorial text-4xl font-normal leading-[1.1] tracking-[-0.01em]">
             Set new password
           </h1>
-          <p className="text-sm text-[var(--text-secondary)]">
+          <p className="text-sm leading-relaxed text-[var(--text-secondary)]">
             Choose a strong password for your studio account.
           </p>
         </div>
 
         <form onSubmit={handleSubmit} className="space-y-4">
-          <label className="block space-y-1.5 text-xs font-medium text-[var(--text-secondary)]">
+          <label className="block space-y-2 text-xs font-medium text-[var(--text-secondary)]">
             <span>New Password</span>
             <div className="relative">
-              <Lock className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--text-secondary)]" />
+              <Lock className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--text-secondary)]" />
               <input
                 type="password"
                 required
@@ -76,15 +76,15 @@ export default function ResetPasswordPage() {
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder="Minimum 6 characters"
-                className="w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] py-2.5 pl-10 pr-3 text-sm text-[var(--text-primary)]"
+                className="min-h-[44px] w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] py-2.5 pl-10 pr-4 text-sm text-[var(--text-primary)]"
               />
             </div>
           </label>
 
-          <label className="block space-y-1.5 text-xs font-medium text-[var(--text-secondary)]">
+          <label className="block space-y-2 text-xs font-medium text-[var(--text-secondary)]">
             <span>Confirm New Password</span>
             <div className="relative">
-              <Lock className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--text-secondary)]" />
+              <Lock className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--text-secondary)]" />
               <input
                 type="password"
                 required
@@ -93,7 +93,7 @@ export default function ResetPasswordPage() {
                 value={confirm}
                 onChange={(e) => setConfirm(e.target.value)}
                 placeholder="Re-enter password"
-                className="w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] py-2.5 pl-10 pr-3 text-sm text-[var(--text-primary)]"
+                className="min-h-[44px] w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] py-2.5 pl-10 pr-4 text-sm text-[var(--text-primary)]"
               />
             </div>
           </label>
