@@ -244,14 +244,14 @@ export function SmartPlanCard({
           </div>
         </div>
 
-        <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="flex items-center justify-between gap-3">
           {notice ? (
-            <span className="inline-flex items-center gap-1.5 text-xs font-medium text-emerald-600 dark:text-emerald-400">
+            <span className="inline-flex min-w-0 flex-1 items-center gap-1.5 text-xs font-medium text-emerald-600 dark:text-emerald-400">
               <CheckCircle2 className="h-4 w-4 shrink-0" />
-              {notice}
+              <span>{notice}</span>
             </span>
           ) : (
-            <span className="text-xs text-[var(--text-secondary)]">
+            <span className="min-w-0 flex-1 text-xs text-[var(--text-secondary)]">
               Saving updates your per-language targets &amp; server reminders automatically.
             </span>
           )}
@@ -259,7 +259,7 @@ export function SmartPlanCard({
             type="button"
             disabled={saving}
             onClick={handleSave}
-            className="min-h-[40px] rounded-xl bg-[var(--accent-primary)] px-4 py-2 text-xs font-medium text-[var(--accent-contrast)] shadow-[var(--shadow-cta)] disabled:opacity-60"
+            className="min-h-[40px] shrink-0 rounded-xl bg-[var(--accent-primary)] px-4 py-2 text-xs font-medium whitespace-nowrap text-[var(--accent-contrast)] shadow-[var(--shadow-cta)] disabled:opacity-60"
           >
             {saving ? 'Updating...' : 'Build Smart Plan'}
           </button>
