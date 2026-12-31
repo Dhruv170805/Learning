@@ -145,7 +145,7 @@ export function SmartPlanCard({
           <p className="text-sm text-[var(--text-primary)]">{plan.tip}</p>
         </div>
 
-        <span className="flex shrink-0 items-center gap-1.5 text-xs font-medium text-[var(--text-secondary)]">
+        <span className="flex shrink-0 flex-col items-end justify-center gap-0.5 text-xs font-medium text-[var(--text-secondary)] sm:flex-row sm:items-center sm:gap-1.5">
           <span className="tabular-nums">{plan.todayPct}%</span>
           <ChevronDown
             aria-hidden="true"

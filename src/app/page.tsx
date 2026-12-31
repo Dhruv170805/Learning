@@ -372,23 +372,23 @@ export default function StudioHomePage() {
           )}
         </div>
 
-        <div className="flex flex-wrap items-center gap-3 shrink-0">
+        <div className="grid w-full grid-cols-2 gap-3 sm:flex sm:w-auto sm:flex-wrap sm:items-center shrink-0">
           <Link
             href={state?.resumeState.lastPath && state.resumeState.lastPath !== '/' ? state.resumeState.lastPath : '/learn'}
-            className="inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-[var(--accent-primary)] px-5 py-2.5 text-sm font-medium text-[var(--accent-contrast)] shadow-[var(--shadow-cta)] transition-opacity hover:opacity-90"
+            className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl bg-[var(--accent-primary)] px-4 py-2.5 text-sm font-medium text-[var(--accent-contrast)] shadow-[var(--shadow-cta)] transition-opacity hover:opacity-90 sm:px-5"
           >
-            <span>
+            <span className="truncate">
               {state && state.resumeState.lastPath !== '/'
                 ? `${t.home.resume} ${LANGUAGES[state.resumeState.lastLang].name}`
                 : t.home.startLesson}
             </span>
-            <ArrowRight className="h-4 w-4" />
+            <ArrowRight className="h-4 w-4 shrink-0" />
           </Link>
           <a
             href="/api/export"
-            className="inline-flex min-h-[44px] items-center gap-2 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-4 py-2.5 text-sm font-medium backdrop-blur-md hover:bg-[var(--bg-elevated)]"
+            className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-4 py-2.5 text-sm font-medium backdrop-blur-md hover:bg-[var(--bg-elevated)]"
           >
-            <Download className="h-4 w-4" />
+            <Download className="h-4 w-4 shrink-0" />
             <span>{t.home.backup}</span>
           </a>
         </div>
