@@ -6,6 +6,7 @@ import { usePathname, useRouter } from 'next/navigation';
 import {
   Sun,
   Moon,
+  Monitor,
   Bell,
   LayoutDashboard,
   BookOpen,
@@ -54,7 +55,7 @@ function ShellInner({ children }: { children: React.ReactNode }) {
   const router = useRouter();
   const isAuthPage = PUBLIC_CHROME_PATHS.includes(pathname);
   const { uiLang, setUiLang, t } = useUiLang();
-  const [dark, setDark] = useState(false);
+  const [themeMode, setThemeMode] = useState<'light' | 'dark' | 'system'>('system');
   const [dueBanner, setDueBanner] = useState<{ lang: Language; body: string } | null>(null);
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [reminders, setReminders] = useState<RemindersConfig | null>(null);
@@ -102,16 +103,31 @@ function ShellInner({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     const saved = localStorage.getItem('cadence-theme');
-    const prefersDark =
-      saved === 'dark' ||
-      (!saved && window.matchMedia('(prefers-color-scheme: dark)').matches);
-    document.documentElement.classList.toggle('dark', prefersDark);
-    const timer = setTimeout(() => setDark(prefersDark), 0);
+    const mode: 'light' | 'dark' | 'system' =
+      saved === 'light' || saved === 'dark' || saved === 'system' ? saved : 'system';
+    const media = window.matchMedia('(prefers-color-scheme: dark)');
+
+    const applyTheme = (m: 'light' | 'dark' | 'system') => {
+      const isDark = m === 'dark' || (m === 'system' && media.matches);
+      document.documentElement.classList.toggle('dark', isDark);
+    };
+
+    applyTheme(mode);
+    const timer = setTimeout(() => setThemeMode(mode), 0);
+
+    const onMediaChange = () => {
+      const current = localStorage.getItem('cadence-theme');
+      if (!current || current === 'system') applyTheme('system');
+    };
+    media.addEventListener('change', onMediaChange);
 
     if ('serviceWorker' in navigator) {
       navigator.serviceWorker.register('/sw.js').catch(() => {});
     }
-    return () => clearTimeout(timer);
+    return () => {
+      clearTimeout(timer);
+      media.removeEventListener('change', onMediaChange);
+    };
   }, []);
 
   useEffect(() => {
@@ -187,10 +203,13 @@ function ShellInner({ children }: { children: React.ReactNode }) {
   };
 
   const toggleTheme = () => {
-    const next = !dark;
-    setDark(next);
-    localStorage.setItem('cadence-theme', next ? 'dark' : 'light');
-    document.documentElement.classList.toggle('dark', next);
+    const next: 'light' | 'dark' | 'system' =
+      themeMode === 'light' ? 'dark' : themeMode === 'dark' ? 'system' : 'light';
+    setThemeMode(next);
+    localStorage.setItem('cadence-theme', next);
+    const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+    const isDark = next === 'dark' || (next === 'system' && prefersDark);
+    document.documentElement.classList.toggle('dark', isDark);
   };
 
   if (isAuthPage) {
@@ -260,10 +279,17 @@ function ShellInner({ children }: { children: React.ReactNode }) {
               <button
                 type="button"
                 onClick={toggleTheme}
-                aria-label="Toggle color theme"
+                aria-label={`Color theme: ${themeMode}`}
+                title={`Theme: ${themeMode === 'system' ? 'System (Auto)' : themeMode === 'dark' ? 'Dark' : 'Light'} — click to switch`}
                 className="flex h-9 w-9 items-center justify-center rounded-lg text-[var(--text-secondary)] hover:bg-[var(--bg-elevated)] hover:text-[var(--text-primary)]"
               >
-                {dark ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
+                {themeMode === 'light' ? (
+                  <Sun className="h-4 w-4" />
+                ) : themeMode === 'dark' ? (
+                  <Moon className="h-4 w-4" />
+                ) : (
+                  <Monitor className="h-4 w-4" />
+                )}
               </button>
               <button
                 type="button"
