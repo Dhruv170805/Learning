@@ -204,7 +204,7 @@ function ShellInner({ children }: { children: React.ReactNode }) {
 
       <div className="relative z-10 flex min-h-screen flex-col">
         <header className="print:hidden sticky top-0 z-30 border-b border-[var(--border-subtle)] bg-[var(--bg-surface)]/95 backdrop-blur-xl pt-[env(safe-area-inset-top)]">
-          <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 py-3 pl-[max(1rem,env(safe-area-inset-left))] pr-[max(1rem,env(safe-area-inset-right))] sm:gap-4 sm:px-8">
+          <div className="mx-auto flex max-w-6xl items-center justify-between gap-2 py-3 pl-[max(1rem,env(safe-area-inset-left))] pr-[max(1rem,env(safe-area-inset-right))] sm:gap-4 sm:px-8">
             <Link
               href="/"
               className="flex shrink-0 items-center gap-2.5 text-[var(--text-primary)] whitespace-nowrap"
@@ -219,11 +219,11 @@ function ShellInner({ children }: { children: React.ReactNode }) {
               secondaryItems={navItems.slice(6)}
             />
 
-            <div className="flex shrink-0 items-center gap-2">
+            <div className="flex shrink-0 items-center gap-1 sm:gap-2">
               <div
                 role="group"
                 aria-label="Interface language"
-                className="inline-flex shrink-0 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-0.5 text-[11px] font-semibold"
+                className="hidden sm:inline-flex shrink-0 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-0.5 text-[11px] font-semibold"
               >
                 {(['en', 'fr', 'de'] as Language[]).map((code) => (
                   <button
@@ -257,7 +257,7 @@ function ShellInner({ children }: { children: React.ReactNode }) {
                 onClick={() => setSettingsOpen(true)}
                 aria-label="Studio settings"
                 title="Settings"
-                className={`flex h-9 w-9 items-center justify-center rounded-lg hover:bg-[var(--bg-elevated)] hover:text-[var(--text-primary)] ${
+                className={`hidden sm:flex h-9 w-9 items-center justify-center rounded-lg hover:bg-[var(--bg-elevated)] hover:text-[var(--text-primary)] ${
                   settingsOpen || pathname === '/settings'
                     ? 'bg-[var(--accent-primary-soft)] text-[var(--accent-primary)]'
                     : 'text-[var(--text-secondary)]'
@@ -270,7 +270,7 @@ function ShellInner({ children }: { children: React.ReactNode }) {
                 onClick={handleSignOut}
                 aria-label="Sign out"
                 title="Sign out"
-                className="flex h-9 w-9 items-center justify-center rounded-lg text-rose-500 transition-colors hover:bg-rose-500/12 hover:text-rose-600 dark:text-rose-400 dark:hover:text-rose-300"
+                className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-rose-500 transition-colors hover:bg-rose-500/12 hover:text-rose-600 dark:text-rose-400 dark:hover:text-rose-300"
               >
                 <LogOut className="h-4 w-4" />
               </button>
@@ -326,15 +326,15 @@ function ShellInner({ children }: { children: React.ReactNode }) {
         </main>
 
         <footer className="print:hidden border-t border-[var(--border-subtle)] bg-[var(--bg-surface)]/80 backdrop-blur-md">
-          <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-x-4 gap-y-3 pt-5 pb-[calc(6rem+env(safe-area-inset-bottom))] pl-[max(1rem,env(safe-area-inset-left))] pr-[max(1rem,env(safe-area-inset-right))] text-xs text-[var(--text-secondary)] sm:px-8 sm:py-6">
-            <div className="flex items-center gap-2.5">
-              <BrandLogo size={32} />
+          <div className="mx-auto flex max-w-6xl flex-col items-center gap-3 pt-6 pb-[calc(6.25rem+env(safe-area-inset-bottom))] pl-[max(1rem,env(safe-area-inset-left))] pr-[max(1rem,env(safe-area-inset-right))] text-center text-xs text-[var(--text-secondary)] sm:flex-row sm:justify-between sm:px-8 sm:py-6 sm:text-left">
+            <div className="flex flex-col items-center gap-2 sm:flex-row sm:gap-2.5">
+              <BrandLogo size={28} />
               <span>
                 <strong className="font-medium text-[var(--text-primary)]">17Cadence</strong> • © {new Date().getFullYear()} 17.Bugs Studio •{' '}
                 <span className="font-mono-num">{VERSION_LABEL}</span>
               </span>
             </div>
-            <div className="flex flex-wrap items-center gap-5">
+            <div className="flex flex-wrap items-center justify-center gap-5">
               <Link href="/privacy" className="hover:text-[var(--text-primary)]">
                 Privacy
               </Link>

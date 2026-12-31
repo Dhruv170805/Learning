@@ -53,6 +53,8 @@ interface StudioState {
   };
 }
 
+const HOME_CACHE_KEY = 'cadence-home-snapshot';
+
 export default function StudioHomePage() {
   const { uiLang, t } = useUiLang();
   const { learningLanguages } = useLearningLanguages();
@@ -93,8 +95,14 @@ export default function StudioHomePage() {
       fetch('/api/quote', { cache: 'no-store' }),
       fetch(`/api/plan?date=${encodeURIComponent(date)}`, { cache: 'no-store' }),
     ]);
+    let nextState: StudioState | null = null;
+    let nextLogs: DailyLogRow[] | null = null;
+    let nextQuote: { text: string; author: string } | null = null;
+    let nextPlan: SmartPlan | null = null;
+
     if (stateRes.ok) {
       const data = (await stateRes.json()) as StudioState;
+      nextState = data;
       setState(data);
       setTargetMinutes(data.reminders.dailyTargetMinutes);
       const suggested = getSuggestedLanguageForHour(new Date().getHours());
@@ -102,15 +110,37 @@ export default function StudioHomePage() {
     }
     if (logsRes.ok) {
       const logData = await logsRes.json();
-      setRecentLogs(logData.logs ?? []);
+      nextLogs = logData.logs ?? [];
+      setRecentLogs(nextLogs ?? []);
     }
     if (quoteRes.ok) {
       const q = await quoteRes.json();
-      if (q?.text) setDailyQuote({ text: q.text, author: q.author });
+      if (q?.text) {
+        nextQuote = { text: q.text, author: q.author };
+        setDailyQuote(nextQuote);
+      }
     }
     if (planRes.ok) {
       const pData = await planRes.json();
-      if (pData?.plan) setSmartPlan(pData.plan as SmartPlan);
+      if (pData?.plan) {
+        nextPlan = pData.plan as SmartPlan;
+        setSmartPlan(nextPlan);
+      }
+    }
+    try {
+      if (nextState) {
+        sessionStorage.setItem(
+          HOME_CACHE_KEY,
+          JSON.stringify({
+            state: nextState,
+            logs: nextLogs ?? [],
+            quote: nextQuote,
+            plan: nextPlan,
+          })
+        );
+      }
+    } catch {
+      // ignore storage quota errors
     }
   }, []);
 
@@ -123,6 +153,26 @@ export default function StudioHomePage() {
       };
     }
     const timer = setTimeout(() => {
+      try {
+        const cachedRaw = sessionStorage.getItem(HOME_CACHE_KEY);
+        if (cachedRaw) {
+          const cached = JSON.parse(cachedRaw) as {
+            state?: StudioState;
+            logs?: DailyLogRow[];
+            quote?: { text: string; author: string } | null;
+            plan?: SmartPlan | null;
+          };
+          if (cached.state) {
+            setState(cached.state);
+            setTargetMinutes(cached.state.reminders.dailyTargetMinutes);
+          }
+          if (cached.logs) setRecentLogs(cached.logs);
+          if (cached.quote) setDailyQuote(cached.quote);
+          if (cached.plan) setSmartPlan(cached.plan);
+        }
+      } catch {
+        // ignore invalid snapshot
+      }
       setLiveHour(getUserTimezoneHour());
       setVoicePrefs(getVoicePrefs());
       loadState().catch(() => {});
