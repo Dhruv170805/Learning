@@ -67,6 +67,7 @@ export default function StudioHomePage() {
         weekday: 'long',
         month: 'long',
         day: 'numeric',
+        year: 'numeric',
         timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone,
       })
     : '';

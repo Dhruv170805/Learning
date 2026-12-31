@@ -55,7 +55,6 @@ function ShellInner({ children }: { children: React.ReactNode }) {
   const isAuthPage = PUBLIC_CHROME_PATHS.includes(pathname);
   const { uiLang, setUiLang, t } = useUiLang();
   const [dark, setDark] = useState(false);
-  const [now, setNow] = useState<Date | null>(null);
   const [dueBanner, setDueBanner] = useState<{ lang: Language; body: string } | null>(null);
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [reminders, setReminders] = useState<RemindersConfig | null>(null);
@@ -131,7 +130,6 @@ function ShellInner({ children }: { children: React.ReactNode }) {
     if (isAuthPage) return;
     const tick = () => {
       const current = new Date();
-      setNow(current);
       if (!reminders) return;
       const date = getLocalDateString(current);
       const hhmm = `${String(current.getHours()).padStart(2, '0')}:${String(current.getMinutes()).padStart(2, '0')}`;
@@ -157,7 +155,7 @@ function ShellInner({ children }: { children: React.ReactNode }) {
         .catch(() => {});
     };
     const init = setTimeout(tick, 0);
-    const id = setInterval(tick, 1000);
+    const id = setInterval(tick, 15_000);
     return () => {
       clearTimeout(init);
       clearInterval(id);
@@ -194,10 +192,6 @@ function ShellInner({ children }: { children: React.ReactNode }) {
     localStorage.setItem('cadence-theme', next ? 'dark' : 'light');
     document.documentElement.classList.toggle('dark', next);
   };
-
-  const timeDisplay = now
-    ? now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
-    : '--:--';
 
   if (isAuthPage) {
     return (
@@ -251,9 +245,6 @@ function ShellInner({ children }: { children: React.ReactNode }) {
                 ))}
               </div>
 
-              <span className="hidden sm:inline shrink-0 whitespace-nowrap text-xs font-medium text-[var(--text-secondary)] tabular-nums">
-                {timeDisplay}
-              </span>
               <Link
                 href="/awards"
                 aria-label="Milestones and certificates"
