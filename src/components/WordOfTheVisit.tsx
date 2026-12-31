@@ -13,7 +13,10 @@ export function WordOfTheVisit({
   learningLanguages: Language[];
 }) {
   const pool = useMemo(
-    () => STARTER_CARDS.filter((c) => learningLanguages.includes(c.lang)),
+    () =>
+      STARTER_CARDS.filter(
+        (c) => learningLanguages.includes(c.lang) && !c.targetPhrase.includes('...')
+      ),
     [learningLanguages]
   );
 

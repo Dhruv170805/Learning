@@ -134,18 +134,18 @@ export function SmartPlanCard({
       open={defaultOpen}
       className="group rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6 shadow-[var(--shadow-surface)] backdrop-blur-xl"
     >
-      <summary className="flex cursor-pointer list-none flex-wrap items-center justify-between gap-3">
-        <div className="space-y-1">
+      <summary className="flex cursor-pointer list-none flex-nowrap items-center justify-between gap-3">
+        <div className="min-w-0 flex-1 space-y-1">
           <div className="flex items-center gap-2 text-xs font-medium text-[var(--accent-primary)]">
             <CalendarCheck2 className="h-3.5 w-3.5 shrink-0" />
-            <span>
+            <span className="truncate">
               Smart Study Plan • {plan.config.cadence === 'daily' ? 'Daily (7d/wk)' : 'Weekly (5d/wk)'} • {plan.todayTargetMinutes} min/day
             </span>
           </div>
           <p className="text-sm text-[var(--text-primary)]">{plan.tip}</p>
         </div>
 
-        <span className="flex items-center gap-2 text-xs font-medium text-[var(--text-secondary)]">
+        <span className="flex shrink-0 items-center gap-1.5 text-xs font-medium text-[var(--text-secondary)]">
           <span className="tabular-nums">{plan.todayPct}%</span>
           <ChevronDown
             aria-hidden="true"

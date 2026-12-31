@@ -367,15 +367,21 @@ function ShellInner({ children }: { children: React.ReactNode }) {
         </main>
 
         <footer className="print:hidden border-t border-[var(--border-subtle)] bg-[var(--bg-surface)]/80 backdrop-blur-md">
-          <div className="mx-auto flex max-w-6xl flex-col items-center gap-3 pt-6 pb-[calc(6.25rem+env(safe-area-inset-bottom))] pl-[max(1rem,env(safe-area-inset-left))] pr-[max(1rem,env(safe-area-inset-right))] text-center text-xs text-[var(--text-secondary)] sm:flex-row sm:justify-between sm:px-8 sm:py-6 sm:text-left">
-            <div className="flex flex-col items-center gap-2 sm:flex-row sm:gap-2.5">
+          <div className="mx-auto flex max-w-6xl flex-col items-center gap-3 pt-6 pb-[calc(6.5rem+env(safe-area-inset-bottom))] pl-[max(1rem,env(safe-area-inset-left))] pr-[max(1rem,env(safe-area-inset-right))] text-center text-xs text-[var(--text-secondary)] sm:flex-row sm:justify-between sm:px-8 sm:py-6 sm:text-left">
+            <div className="flex flex-col items-center gap-1.5 sm:flex-row sm:gap-2.5">
               <BrandLogo size={28} />
-              <span>
-                <strong className="font-medium text-[var(--text-primary)]">17Cadence</strong> • © {new Date().getFullYear()} 17.Bugs Studio •{' '}
-                <span className="font-mono-num">{VERSION_LABEL}</span>
-              </span>
+              <div className="flex flex-col items-center gap-0.5 sm:flex-row sm:items-center sm:gap-2">
+                <span className="whitespace-nowrap">
+                  <strong className="font-semibold text-[var(--text-primary)]">17Cadence</strong>{' '}
+                  • © {new Date().getFullYear()} 17.Bugs Studio
+                </span>
+                <span className="hidden sm:inline" aria-hidden="true">•</span>
+                <span className="font-mono-num whitespace-nowrap text-[11px] opacity-80">
+                  {VERSION_LABEL}
+                </span>
+              </div>
             </div>
-            <div className="flex flex-wrap items-center justify-center gap-5">
+            <div className="flex flex-wrap items-center justify-center gap-5 font-medium">
               <Link href="/privacy" className="hover:text-[var(--text-primary)]">
                 Privacy
               </Link>

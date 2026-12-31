@@ -435,11 +435,19 @@ export default function StudioHomePage() {
             {isLoadingState ? (
               <span className="inline-block h-3 w-24 animate-pulse rounded bg-[var(--bg-elevated)]" />
             ) : (
-              `${state.totals.totalSpeaks} ${t.home.speaks} • ${state.totals.totalJournals} ${t.home.journals} • ${
-                state.totals.totalSeconds >= 3600
-                  ? `${(state.totals.totalSeconds / 3600).toFixed(1)}h`
-                  : `${Math.round(state.totals.totalSeconds / 60)}m`
-              } total`
+              <>
+                <span className="whitespace-nowrap">
+                  {state.totals.totalSpeaks} {t.home.speaks} • {state.totals.totalJournals}{' '}
+                  {t.home.journals}
+                </span>{' '}
+                <span className="whitespace-nowrap">
+                  •{' '}
+                  {state.totals.totalSeconds >= 3600
+                    ? `${(state.totals.totalSeconds / 3600).toFixed(1)}h`
+                    : `${Math.round(state.totals.totalSeconds / 60)}m`}{' '}
+                  total
+                </span>
+              </>
             )}
           </div>
         </div>
