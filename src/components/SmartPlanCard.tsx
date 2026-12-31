@@ -14,7 +14,7 @@ interface PlanBlock {
   scheduledTime: string;
 }
 
-interface SmartPlan {
+export interface SmartPlan {
   config: {
     cadence: 'daily' | 'weekly';
     totalDailyMinutes: number;
@@ -35,19 +35,37 @@ export function SmartPlanCard({
   onPlanUpdated,
   defaultOpen = false,
   compact = false,
+  initialPlan = null,
+  skipInitialFetch = false,
 }: {
   onPlanUpdated?: (perLangMinutes: number) => void;
   defaultOpen?: boolean;
   compact?: boolean;
+  initialPlan?: SmartPlan | null;
+  skipInitialFetch?: boolean;
 }) {
-  const [plan, setPlan] = useState<SmartPlan | null>(null);
-  const [cadence, setCadence] = useState<'daily' | 'weekly'>('daily');
-  const [totalMinutes, setTotalMinutes] = useState(30);
-  const [windowPref, setWindowPref] = useState<'morning' | 'balanced' | 'evening'>('balanced');
+  const [plan, setPlan] = useState<SmartPlan | null>(initialPlan);
+  const [cadence, setCadence] = useState<'daily' | 'weekly'>(initialPlan?.config.cadence ?? 'daily');
+  const [totalMinutes, setTotalMinutes] = useState(initialPlan?.config.totalDailyMinutes ?? 30);
+  const [windowPref, setWindowPref] = useState<'morning' | 'balanced' | 'evening'>(
+    initialPlan?.config.window ?? 'balanced'
+  );
   const [saving, setSaving] = useState(false);
   const [notice, setNotice] = useState('');
 
   useEffect(() => {
+    if (!initialPlan) return;
+    const t = setTimeout(() => {
+      setPlan(initialPlan);
+      setCadence(initialPlan.config.cadence);
+      setTotalMinutes(initialPlan.config.totalDailyMinutes);
+      setWindowPref(initialPlan.config.window);
+    }, 0);
+    return () => clearTimeout(t);
+  }, [initialPlan]);
+
+  useEffect(() => {
+    if (skipInitialFetch) return;
     const date = getLocalDateString();
     fetch(`/api/plan?date=${encodeURIComponent(date)}`, { cache: 'no-store' })
       .then((r) => (r.ok ? r.json() : null))
@@ -60,7 +78,7 @@ export function SmartPlanCard({
         setWindowPref(p.config.window);
       })
       .catch(() => {});
-  }, []);
+  }, [skipInitialFetch]);
 
   const handleSave = async () => {
     setSaving(true);

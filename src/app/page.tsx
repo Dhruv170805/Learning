@@ -26,7 +26,7 @@ import {
 } from '@/lib/notifications';
 import { LanguageLedger, type DailyLogItem } from '@/components/LanguageLedger';
 import { WordOfTheVisit } from '@/components/WordOfTheVisit';
-import { SmartPlanCard } from '@/components/SmartPlanCard';
+import { SmartPlanCard, type SmartPlan } from '@/components/SmartPlanCard';
 import { VoiceSettingsPanel } from '@/components/VoiceSettingsPanel';
 import { RemindersCard } from '@/components/home/RemindersCard';
 import { createClient } from '@/lib/supabase/client';
@@ -57,6 +57,7 @@ export default function StudioHomePage() {
   const { uiLang, t } = useUiLang();
   const { learningLanguages } = useLearningLanguages();
   const [state, setState] = useState<StudioState | null>(null);
+  const [smartPlan, setSmartPlan] = useState<SmartPlan | null>(null);
   const [userName, setUserName] = useState('');
   const [liveHour, setLiveHour] = useState(9);
   const [recentLogs, setRecentLogs] = useState<DailyLogRow[]>([]);
@@ -85,10 +86,12 @@ export default function StudioHomePage() {
   const pendingSecondsRef = useRef(0);
 
   const loadState = useCallback(async () => {
-    const [stateRes, logsRes, quoteRes] = await Promise.all([
+    const date = getLocalDateString();
+    const [stateRes, logsRes, quoteRes, planRes] = await Promise.all([
       fetch('/api/state', { cache: 'no-store' }),
       fetch('/api/logs', { cache: 'no-store' }),
       fetch('/api/quote', { cache: 'no-store' }),
+      fetch(`/api/plan?date=${encodeURIComponent(date)}`, { cache: 'no-store' }),
     ]);
     if (stateRes.ok) {
       const data = (await stateRes.json()) as StudioState;
@@ -104,6 +107,10 @@ export default function StudioHomePage() {
     if (quoteRes.ok) {
       const q = await quoteRes.json();
       if (q?.text) setDailyQuote({ text: q.text, author: q.author });
+    }
+    if (planRes.ok) {
+      const pData = await planRes.json();
+      if (pData?.plan) setSmartPlan(pData.plan as SmartPlan);
     }
   }, []);
 
@@ -501,6 +508,8 @@ export default function StudioHomePage() {
       </section>
 
       <SmartPlanCard
+        initialPlan={smartPlan}
+        skipInitialFetch
         onPlanUpdated={(perLangMinutes) => {
           setTargetMinutes(perLangMinutes);
           loadState().catch(() => {});
