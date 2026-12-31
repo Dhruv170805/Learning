@@ -53,7 +53,7 @@ export function SettingsDrawer({
         onClick={onClose}
         className="fixed inset-0 touch-none bg-black/45 backdrop-blur-sm"
       />
-      <aside className="cadence-slide-right relative z-10 flex h-[100dvh] max-h-[100dvh] w-full max-w-md flex-col overscroll-contain border-l border-[var(--border-subtle)] bg-[var(--bg-canvas)] shadow-[var(--shadow-elevated)]">
+      <aside className="cadence-slide-right relative z-10 flex h-[100dvh] max-h-[100dvh] w-full max-w-lg flex-col overscroll-contain border-l border-[var(--border-subtle)] bg-[var(--bg-canvas)] shadow-[var(--shadow-elevated)]">
         <div className="flex shrink-0 touch-none items-center justify-between border-b border-[var(--border-subtle)] px-6 py-4 pt-[max(1rem,env(safe-area-inset-top))]">
           <div>
             <h2 className="font-editorial text-2xl font-normal leading-tight">Studio Settings</h2>
