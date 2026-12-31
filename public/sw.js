@@ -1,5 +1,11 @@
-const CACHE_NAME = 'cadence-v3';
+const CACHE_NAME = 'cadence-v4';
 const SHELL_URLS = ['/', '/learn', '/watch', '/news', '/speak', '/think', '/write', '/bridge', '/ielts', '/awards', '/manifest.webmanifest'];
+
+self.addEventListener('message', (event) => {
+  if (event.data && event.data.type === 'SKIP_WAITING') {
+    self.skipWaiting();
+  }
+});
 
 self.addEventListener('install', (event) => {
   event.waitUntil(

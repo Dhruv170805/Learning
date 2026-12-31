@@ -2,9 +2,10 @@
 
 import React, { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { X, LogOut } from 'lucide-react';
+import { X, LogOut, RefreshCw } from 'lucide-react';
 import { SmartPlanCard } from '@/components/SmartPlanCard';
 import { ProfileSettingsForm } from '@/components/ProfileSettingsForm';
+import { forceRefreshApp } from '@/components/UpdateBanner';
 import { SettingsAudioReminders } from '@/components/SettingsAudioReminders';
 
 export function SettingsDrawer({
@@ -75,7 +76,15 @@ export function SettingsDrawer({
             <ProfileSettingsForm compact onEmailLoaded={setEmail} />
           </div>
 
-          <div className="border-t border-[var(--border-subtle)] pt-6">
+          <div className="border-t border-[var(--border-subtle)] pt-6 space-y-2.5">
+            <button
+              type="button"
+              onClick={() => forceRefreshApp()}
+              className="flex min-h-[42px] w-full items-center justify-center gap-2 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-4 py-2 text-xs font-medium text-[var(--text-primary)] hover:border-[var(--accent-primary)]/50"
+            >
+              <RefreshCw className="h-4 w-4 text-[var(--accent-primary)]" />
+              <span>Check &amp; Refresh App Version</span>
+            </button>
             <button
               type="button"
               onClick={handleSignOut}

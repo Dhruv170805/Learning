@@ -30,6 +30,7 @@ import { BrandLogo } from '@/components/BrandLogo';
 import { DesktopNav } from '@/components/DesktopNav';
 import { MobileNav } from '@/components/MobileNav';
 import { SettingsDrawer } from '@/components/SettingsDrawer';
+import { UpdateBanner } from '@/components/UpdateBanner';
 import type { Language, RemindersConfig } from '@/lib/schemas';
 
 const NAV_ORDER = [
@@ -298,6 +299,8 @@ function ShellInner({ children }: { children: React.ReactNode }) {
             </div>
           </div>
         </header>
+
+        <UpdateBanner />
 
         {isOffline && (
           <div className="print:hidden mx-auto mt-4 w-full max-w-6xl pl-[max(1rem,env(safe-area-inset-left))] pr-[max(1rem,env(safe-area-inset-right))] sm:px-8">
