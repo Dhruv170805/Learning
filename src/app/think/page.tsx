@@ -113,14 +113,6 @@ export default function ThinkTrainerPage() {
 
   return (
     <div className="space-y-8">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <SectionTabs
-          items={[
-            { href: '/think', label: 'Cards' },
-            { href: '/bridge', label: 'Bridge' },
-          ]}
-        />
-      </div>
       <section className="flex flex-col gap-4 border-b border-[var(--border-subtle)] pb-6 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <h1 className="font-editorial text-4xl font-normal leading-[1.1] tracking-[-0.01em]">Thought Language</h1>
@@ -128,29 +120,37 @@ export default function ThinkTrainerPage() {
             Build direct recall—link ideas to sound without translating.
           </p>
         </div>
-        <div className="flex items-center gap-5">
-          {learningLanguages.map((code) => (
+        <div className="flex flex-col items-start gap-3 sm:items-end">
+          <SectionTabs
+            items={[
+              { href: '/think', label: 'Cards' },
+              { href: '/bridge', label: 'Bridge' },
+            ]}
+          />
+          <div className="flex items-center gap-5">
+            {learningLanguages.map((code) => (
+              <button
+                key={code}
+                type="button"
+                onClick={() => handleLangChange(code)}
+                className={`border-b-2 pb-1 text-sm font-medium transition-colors ${
+                  lang === code
+                    ? 'border-[var(--text-primary)] text-[var(--text-primary)]'
+                    : 'border-transparent text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
+                }`}
+              >
+                {LANGUAGES[code].name}
+              </button>
+            ))}
             <button
-              key={code}
               type="button"
-              onClick={() => handleLangChange(code)}
-              className={`border-b-2 pb-1 text-sm font-medium transition-colors ${
-                lang === code
-                  ? 'border-[var(--text-primary)] text-[var(--text-primary)]'
-                  : 'border-transparent text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
-              }`}
+              onClick={() => setShowAdd((v) => !v)}
+              className="inline-flex min-h-[40px] shrink-0 items-center gap-1.5 rounded-xl bg-[var(--accent-primary)] px-4 py-2 text-xs font-medium text-[var(--accent-contrast)] shadow-[var(--shadow-cta)]"
             >
-              {LANGUAGES[code].name}
+              <Plus className="h-3.5 w-3.5" />
+              <span>New</span>
             </button>
-          ))}
-          <button
-            type="button"
-            onClick={() => setShowAdd((v) => !v)}
-            className="inline-flex min-h-[40px] shrink-0 items-center gap-1.5 rounded-xl bg-[var(--accent-primary)] px-4 py-2 text-xs font-medium text-[var(--accent-contrast)] shadow-[var(--shadow-cta)]"
-          >
-            <Plus className="h-3.5 w-3.5" />
-            <span>New</span>
-          </button>
+          </div>
         </div>
       </section>
 

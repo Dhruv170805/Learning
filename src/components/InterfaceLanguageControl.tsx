@@ -18,19 +18,19 @@ export function InterfaceLanguageControl({ compact = false }: { compact?: boolea
     <div
       className={
         compact
-          ? 'space-y-2.5'
+          ? 'flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between'
           : 'flex flex-wrap items-center justify-between gap-3'
       }
     >
-      <div className="space-y-0.5">
+      <div className="space-y-0.5 min-w-0">
         <div className="flex items-center gap-2">
-          <Globe className="h-4 w-4 text-[var(--accent-primary)]" />
+          <Globe className="h-4 w-4 shrink-0 text-[var(--accent-primary)]" />
           <h3 className="text-sm font-semibold text-[var(--text-primary)]">
             Interface Language
           </h3>
         </div>
         <p className="text-xs text-[var(--text-secondary)]">
-          Changes navigation labels and greetings. Lesson language stays selectable per page.
+          Navigation labels &amp; greetings. Lesson language stays per page.
         </p>
       </div>
 

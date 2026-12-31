@@ -197,15 +197,6 @@ export default function LiveNewsPage() {
 
   return (
     <div className="space-y-8">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <SectionTabs
-          items={[
-            { href: '/learn', label: 'Lessons' },
-            { href: '/watch', label: 'Watch' },
-            { href: '/news', label: 'Read' },
-          ]}
-        />
-      </div>
       <section className="flex flex-col gap-4 border-b border-[var(--border-subtle)] pb-6 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <h1 className="font-editorial text-4xl font-normal leading-[1.1] tracking-[-0.01em]">Daily Reading</h1>
@@ -214,29 +205,38 @@ export default function LiveNewsPage() {
           </p>
         </div>
 
-        <div className="flex items-center gap-4">
-          {learningLanguages.map((code) => (
+        <div className="flex flex-col items-start gap-3 sm:items-end">
+          <SectionTabs
+            items={[
+              { href: '/learn', label: 'Lessons' },
+              { href: '/watch', label: 'Watch' },
+              { href: '/news', label: 'Read' },
+            ]}
+          />
+          <div className="flex items-center gap-4">
+            {learningLanguages.map((code) => (
+              <button
+                key={code}
+                type="button"
+                onClick={() => handleLangChange(code)}
+                className={`border-b-2 pb-1 text-sm font-medium transition-colors ${
+                  lang === code
+                    ? 'border-[var(--text-primary)] text-[var(--text-primary)]'
+                    : 'border-transparent text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
+                }`}
+              >
+                {LANGUAGES[code].name}
+              </button>
+            ))}
             <button
-              key={code}
               type="button"
-              onClick={() => handleLangChange(code)}
-              className={`border-b-2 pb-1 text-sm font-medium transition-colors ${
-                lang === code
-                  ? 'border-[var(--text-primary)] text-[var(--text-primary)]'
-                  : 'border-transparent text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
-              }`}
+              onClick={() => loadNews(lang)}
+              aria-label="Refresh live news"
+              className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-[var(--border-subtle)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
             >
-              {LANGUAGES[code].name}
+              <RefreshCw className={`h-4 w-4 ${loading ? 'animate-spin' : ''}`} />
             </button>
-          ))}
-          <button
-            type="button"
-            onClick={() => loadNews(lang)}
-            aria-label="Refresh live news"
-            className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-[var(--border-subtle)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
-          >
-            <RefreshCw className={`h-4 w-4 ${loading ? 'animate-spin' : ''}`} />
-          </button>
+          </div>
         </div>
       </section>
 
