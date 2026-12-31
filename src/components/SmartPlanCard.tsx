@@ -26,6 +26,13 @@ export interface SmartPlan {
   todayTargetMinutes: number;
   todayPct: number;
   blocks: PlanBlock[];
+  difficulty?: {
+    level: 'Foundation' | 'Builder' | 'Momentum' | 'Fluency';
+    cefr: string;
+    activeDays: number;
+    guidance: string;
+    nextTierInDays: number | null;
+  };
   tip: string;
 }
 
@@ -148,6 +155,19 @@ export function SmartPlanCard({
       </summary>
 
       <div className="mt-6 space-y-5 border-t border-[var(--border-subtle)] pt-5">
+        {plan.difficulty && (
+          <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[var(--accent-primary)]/25 bg-[var(--accent-primary-soft)] px-3.5 py-2.5 text-xs">
+            <span className="font-medium text-[var(--accent-primary)]">
+              Level: {plan.difficulty.level} ({plan.difficulty.cefr}) • {plan.difficulty.activeDays} active day{plan.difficulty.activeDays === 1 ? '' : 's'}
+            </span>
+            <span className="text-[var(--text-secondary)]">
+              {plan.difficulty.nextTierInDays
+                ? `Next difficulty in ${plan.difficulty.nextTierInDays} day${plan.difficulty.nextTierInDays === 1 ? '' : 's'}`
+                : plan.difficulty.guidance}
+            </span>
+          </div>
+        )}
+
         <div className={`grid gap-3 ${compact ? 'grid-cols-1' : 'sm:grid-cols-3'}`}>
           {plan.blocks.map((b) => (
             <div key={b.lang} className="rounded-xl bg-[var(--bg-elevated)] p-3.5 space-y-1">

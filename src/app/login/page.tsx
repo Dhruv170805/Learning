@@ -25,6 +25,8 @@ export default function LoginPage() {
   const [fullName, setFullName] = useState('');
   const [dob, setDob] = useState('');
   const [selectedLanguages, setSelectedLanguages] = useState<Language[]>(['en', 'fr', 'de']);
+  const [studyCadence, setStudyCadence] = useState<'daily' | 'weekly'>('daily');
+  const [studyMinutes, setStudyMinutes] = useState(30);
   const [email, setEmail] = useState('');
   const [rememberMe, setRememberMe] = useState(true);
   const [password, setPassword] = useState('');
@@ -89,6 +91,8 @@ export default function LoginPage() {
             data: {
               full_name: cleanName,
               learning_languages: selectedLanguages,
+              study_cadence: studyCadence,
+              study_daily_minutes: studyMinutes,
               ...(dob ? { dob } : {}),
             },
           },
@@ -199,6 +203,44 @@ export default function LoginPage() {
                       </button>
                     );
                   })}
+                </div>
+              </div>
+
+              <div className="flex flex-col gap-2 text-xs font-medium text-[var(--text-secondary)]">
+                <span>Your Study Goal</span>
+                <div className="grid grid-cols-2 gap-2">
+                  {(['daily', 'weekly'] as const).map((opt) => (
+                    <button
+                      key={opt}
+                      type="button"
+                      aria-pressed={studyCadence === opt}
+                      onClick={() => setStudyCadence(opt)}
+                      className={`min-h-[38px] rounded-xl border px-2 text-xs font-medium transition-colors ${
+                        studyCadence === opt
+                          ? 'border-[var(--accent-primary)] bg-[var(--accent-primary-soft)] text-[var(--accent-primary)]'
+                          : 'border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-[var(--text-secondary)]'
+                      }`}
+                    >
+                      {opt === 'daily' ? 'Daily (7d/wk)' : 'Weekly (5d/wk)'}
+                    </button>
+                  ))}
+                </div>
+                <div className="grid grid-cols-4 gap-1.5">
+                  {[15, 30, 45, 60].map((m) => (
+                    <button
+                      key={m}
+                      type="button"
+                      aria-pressed={studyMinutes === m}
+                      onClick={() => setStudyMinutes(m)}
+                      className={`min-h-[38px] rounded-xl border text-xs font-medium tabular-nums transition-colors ${
+                        studyMinutes === m
+                          ? 'border-[var(--accent-primary)] bg-[var(--accent-primary-soft)] text-[var(--accent-primary)]'
+                          : 'border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-[var(--text-secondary)]'
+                      }`}
+                    >
+                      {m}m
+                    </button>
+                  ))}
                 </div>
               </div>
 

@@ -21,7 +21,11 @@ export async function GET(request: Request) {
       supabase,
       user.id,
       user.user_metadata?.learning_languages,
-      date
+      date,
+      {
+        study_cadence: user.user_metadata?.study_cadence,
+        study_daily_minutes: user.user_metadata?.study_daily_minutes,
+      }
     );
     return jsonOk({ plan });
   } catch (err) {

@@ -2,7 +2,7 @@
 
 import React, { useState } from 'react';
 import { Volume2, CheckCircle2, Eye, EyeOff } from 'lucide-react';
-import { scoreQuiz, type IeltsPassageTest } from '@/lib/ielts';
+import { estimatePracticeBand, scoreQuiz, type IeltsPassageTest } from '@/lib/ielts';
 import { getLocalDateString } from '@/lib/languages';
 import { speakText } from '@/lib/speech';
 
@@ -21,6 +21,7 @@ export function IeltsQuizPanel({ mode, tests }: IeltsQuizPanelProps) {
 
   const active = tests[testIdx % tests.length];
   const score = scoreQuiz(active.questions, answers);
+  const estBand = estimatePracticeBand(score.pct).toFixed(1);
   const answeredCount = Object.keys(answers).length;
 
   const handleSelectTest = (idx: number) => {
@@ -58,14 +59,18 @@ export function IeltsQuizPanel({ mode, tests }: IeltsQuizPanelProps) {
           }),
         });
         if (res.ok) {
-          setNotice(`Result logged (+5 min): ${score.correct}/${score.total} (${score.pct}%)`);
+          setNotice(
+            `Logged (+5 min): ${score.correct}/${score.total} (${score.pct}%) • Est. Practice Band ${estBand} (unofficial)`
+          );
           return;
         }
       } catch {
         // fall through to score-only notice
       }
     }
-    setNotice(`Score: ${score.correct}/${score.total} (${score.pct}%)`);
+    setNotice(
+      `Score: ${score.correct}/${score.total} (${score.pct}%) • Est. Practice Band ${estBand} (unofficial)`
+    );
   };
 
   return (

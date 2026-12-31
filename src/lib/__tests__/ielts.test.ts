@@ -4,6 +4,7 @@ import {
   countWords,
   estimateWpm,
   evaluateWritingTarget,
+  estimatePracticeBand,
   scoreQuiz,
 } from '../ielts';
 
@@ -39,5 +40,11 @@ assert.deepEqual(
   ),
   { correct: 1, total: 2, pct: 50 }
 );
+
+assert.equal(estimatePracticeBand(100), 9.0);
+assert.equal(estimatePracticeBand(80), 8.0);
+assert.equal(estimatePracticeBand(66), 7.0);
+assert.equal(estimatePracticeBand(50), 6.0);
+assert.equal(estimatePracticeBand(10), 4.0);
 
 console.log('All IELTS helper tests passed!');

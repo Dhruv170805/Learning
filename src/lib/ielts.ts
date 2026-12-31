@@ -351,3 +351,22 @@ export function scoreQuiz(questions: QuizQuestion[], answers: Record<string, num
   const pct = total > 0 ? Math.round((correct / total) * 100) : 0;
   return { correct, total, pct };
 }
+
+/**
+ * Estimates an unofficial practice band equivalent (4.0–9.0) from percentage accuracy.
+ * Practice estimate only — not an official IELTS result.
+ */
+export function estimatePracticeBand(pct: number): number {
+  const clamped = Math.max(0, Math.min(100, pct));
+  if (clamped >= 95) return 9.0;
+  if (clamped >= 88) return 8.5;
+  if (clamped >= 80) return 8.0;
+  if (clamped >= 73) return 7.5;
+  if (clamped >= 65) return 7.0;
+  if (clamped >= 58) return 6.5;
+  if (clamped >= 50) return 6.0;
+  if (clamped >= 40) return 5.5;
+  if (clamped >= 30) return 5.0;
+  if (clamped >= 20) return 4.5;
+  return 4.0;
+}
