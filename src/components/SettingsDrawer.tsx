@@ -9,6 +9,7 @@ import { forceRefreshApp } from '@/components/UpdateBanner';
 import { DeleteAccountControl } from '@/components/DeleteAccountControl';
 import { SettingsAudioReminders } from '@/components/SettingsAudioReminders';
 import { InterfaceLanguageControl } from '@/components/InterfaceLanguageControl';
+import { useBodyScrollLock } from '@/lib/useBodyScrollLock';
 
 export function SettingsDrawer({
   open,
@@ -19,6 +20,8 @@ export function SettingsDrawer({
 }) {
   const router = useRouter();
   const [email, setEmail] = useState('');
+
+  useBodyScrollLock(open);
 
   useEffect(() => {
     if (!open) return;
@@ -48,10 +51,10 @@ export function SettingsDrawer({
       <div
         aria-hidden="true"
         onClick={onClose}
-        className="fixed inset-0 bg-black/45 backdrop-blur-sm"
+        className="fixed inset-0 touch-none bg-black/45 backdrop-blur-sm"
       />
-      <aside className="cadence-slide-right relative z-10 flex h-full w-full max-w-md flex-col border-l border-[var(--border-subtle)] bg-[var(--bg-canvas)] shadow-[var(--shadow-elevated)]">
-        <div className="flex items-center justify-between border-b border-[var(--border-subtle)] px-6 py-4 pt-[max(1rem,env(safe-area-inset-top))]">
+      <aside className="cadence-slide-right relative z-10 flex h-[100dvh] max-h-[100dvh] w-full max-w-md flex-col overscroll-contain border-l border-[var(--border-subtle)] bg-[var(--bg-canvas)] shadow-[var(--shadow-elevated)]">
+        <div className="flex shrink-0 touch-none items-center justify-between border-b border-[var(--border-subtle)] px-6 py-4 pt-[max(1rem,env(safe-area-inset-top))]">
           <div>
             <h2 className="font-editorial text-2xl font-normal leading-tight">Studio Settings</h2>
             {email && <p className="text-xs text-[var(--text-secondary)]">{email}</p>}
@@ -66,7 +69,7 @@ export function SettingsDrawer({
           </button>
         </div>
 
-        <div className="flex-1 overflow-y-auto px-6 py-6 pb-[max(1.5rem,env(safe-area-inset-bottom))] space-y-6">
+        <div className="flex-1 overflow-y-auto overscroll-contain touch-pan-y px-6 py-6 pb-[max(1.5rem,env(safe-area-inset-bottom))] space-y-6">
           <SmartPlanCard defaultOpen compact />
 
           <div className="border-t border-[var(--border-subtle)] pt-6">

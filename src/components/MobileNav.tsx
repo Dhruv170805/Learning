@@ -1,8 +1,9 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { MoreHorizontal, Settings, X } from 'lucide-react';
+import { useBodyScrollLock } from '@/lib/useBodyScrollLock';
 import type { NavItemConfig } from './DesktopNav';
 
 export function MobileNav({
@@ -17,6 +18,17 @@ export function MobileNav({
   onOpenSettings: () => void;
 }) {
   const [moreOpen, setMoreOpen] = useState(false);
+
+  useBodyScrollLock(moreOpen);
+
+  useEffect(() => {
+    if (!moreOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setMoreOpen(false);
+    };
+    document.addEventListener('keydown', onKeyDown);
+    return () => document.removeEventListener('keydown', onKeyDown);
+  }, [moreOpen]);
 
   return (
     <>
@@ -68,9 +80,9 @@ export function MobileNav({
           <div
             aria-hidden="true"
             onClick={() => setMoreOpen(false)}
-            className="fixed inset-0 bg-black/45 backdrop-blur-sm"
+            className="fixed inset-0 touch-none bg-black/45 backdrop-blur-sm"
           />
-          <div className="relative z-10 w-full rounded-t-3xl border-t border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-5 pt-4 pb-[calc(1.5rem+env(safe-area-inset-bottom))] shadow-[var(--shadow-elevated)] space-y-4">
+          <div className="relative z-10 max-h-[85dvh] w-full overflow-y-auto overscroll-contain touch-pan-y rounded-t-3xl border-t border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-5 pt-4 pb-[calc(1.5rem+env(safe-area-inset-bottom))] shadow-[var(--shadow-elevated)] space-y-4">
             <div className="flex items-center justify-between">
               <h2 className="font-editorial text-2xl font-normal">More</h2>
               <button
