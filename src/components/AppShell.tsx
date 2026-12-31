@@ -180,6 +180,21 @@ function ShellInner({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     if (isAuthPage) return;
+    if (typeof window !== 'undefined') {
+      const params = new URLSearchParams(window.location.search);
+      if (params.get('settings') === '1') {
+        const timer = setTimeout(() => setSettingsOpen(true), 0);
+        params.delete('settings');
+        const nextQuery = params.toString();
+        const nextUrl = `${window.location.pathname}${nextQuery ? `?${nextQuery}` : ''}${window.location.hash}`;
+        window.history.replaceState(null, '', nextUrl);
+        return () => clearTimeout(timer);
+      }
+    }
+  }, [pathname, isAuthPage]);
+
+  useEffect(() => {
+    if (isAuthPage) return;
     fetch('/api/state')
       .then((r) => (r.ok ? r.json() : null))
       .then((data) => {
