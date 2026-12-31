@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import { X, LogOut } from 'lucide-react';
 import { SmartPlanCard } from '@/components/SmartPlanCard';
 import { ProfileSettingsForm } from '@/components/ProfileSettingsForm';
+import { SettingsAudioReminders } from '@/components/SettingsAudioReminders';
 
 export function SettingsDrawer({
   open,
@@ -64,6 +65,10 @@ export function SettingsDrawer({
 
         <div className="flex-1 overflow-y-auto px-6 py-6 pb-[max(1.5rem,env(safe-area-inset-bottom))] space-y-6">
           <SmartPlanCard defaultOpen compact />
+
+          <div className="border-t border-[var(--border-subtle)] pt-6">
+            <SettingsAudioReminders compact />
+          </div>
 
           <div className="border-t border-[var(--border-subtle)] pt-6 space-y-4">
             <h3 className="text-sm font-semibold">Profile &amp; Languages</h3>

@@ -13,22 +13,10 @@ import {
 } from '@/lib/greetings';
 import { useUiLang } from '@/lib/i18n';
 import { useLearningLanguages } from '@/lib/learningLanguages';
-import {
-  getVoicePrefs,
-  loadVoices,
-  saveVoicePrefs,
-  speakText,
-  type VoicePrefsMap,
-} from '@/lib/speech';
-import {
-  requestNativeNotificationPermission,
-  sendNativeNotification,
-} from '@/lib/notifications';
+import { loadVoices, speakText } from '@/lib/speech';
 import { LanguageLedger, type DailyLogItem } from '@/components/LanguageLedger';
 import { WordOfTheVisit } from '@/components/WordOfTheVisit';
 import { SmartPlanCard, type SmartPlan } from '@/components/SmartPlanCard';
-import { VoiceSettingsPanel } from '@/components/VoiceSettingsPanel';
-import { RemindersCard } from '@/components/home/RemindersCard';
 import { createClient } from '@/lib/supabase/client';
 import type { Language, RemindersConfig, ResumeState } from '@/lib/schemas';
 
@@ -67,10 +55,8 @@ export default function StudioHomePage() {
   const [timerRunning, setTimerRunning] = useState(false);
   const [sessionSeconds, setSessionSeconds] = useState(0);
   const [targetMinutes, setTargetMinutes] = useState(20);
-  const [savedNotice, setSavedNotice] = useState('');
   const [dailyQuote, setDailyQuote] = useState<{ text: string; author: string } | null>(null);
   const [quoteIdx, setQuoteIdx] = useState(0);
-  const [voicePrefs, setVoicePrefs] = useState<VoicePrefsMap>(() => getVoicePrefs());
   const mounted = useSyncExternalStore(
     () => () => {},
     () => true,
@@ -84,7 +70,6 @@ export default function StudioHomePage() {
         timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone,
       })
     : '';
-  const [voicesTick, setVoicesTick] = useState(0);
   const pendingSecondsRef = useRef(0);
 
   const loadState = useCallback(async () => {
@@ -146,12 +131,6 @@ export default function StudioHomePage() {
 
   useEffect(() => {
     loadVoices();
-    if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
-      window.speechSynthesis.onvoiceschanged = () => {
-        loadVoices();
-        setVoicesTick((tick) => tick + 1);
-      };
-    }
     const timer = setTimeout(() => {
       try {
         const cachedRaw = sessionStorage.getItem(HOME_CACHE_KEY);
@@ -174,7 +153,6 @@ export default function StudioHomePage() {
         // ignore invalid snapshot
       }
       setLiveHour(getUserTimezoneHour());
-      setVoicePrefs(getVoicePrefs());
       loadState().catch(() => {});
       try {
         const supabase = createClient();
@@ -299,76 +277,6 @@ export default function StudioHomePage() {
     await loadState();
   };
 
-  const saveReminders = async (next: RemindersConfig) => {
-    setState((prev) => (prev ? { ...prev, reminders: next } : prev));
-    await fetch('/api/state', {
-      method: 'PATCH',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ reminders: next }),
-    });
-    setSavedNotice('Saved');
-    setTimeout(() => setSavedNotice(''), 2000);
-  };
-
-  const enableBrowserNotifications = async () => {
-    if (!state) return;
-    if (!state.reminders.notificationsEnabled) {
-      const result = await requestNativeNotificationPermission();
-      if (!result.ok) {
-        setSavedNotice(result.reason ?? 'Permission denied');
-        return;
-      }
-      await saveReminders({ ...state.reminders, notificationsEnabled: true });
-      await sendNativeNotification(
-        '17Cadence Alerts Enabled',
-        'OS notifications are ready for Windows, macOS, Android, and iOS Home Screen.',
-        '/'
-      );
-      return;
-    }
-    await saveReminders({ ...state.reminders, notificationsEnabled: false });
-  };
-
-  const handleShuffleReminders = async () => {
-    if (!state) return;
-    try {
-      const res = await fetch('/api/reminders', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ action: 'shuffle' }),
-      });
-      if (!res.ok) {
-        setSavedNotice('Could not shuffle plan times.');
-        return;
-      }
-      const data = await res.json();
-      const next = data.reminders as RemindersConfig;
-      setState((prev) => (prev ? { ...prev, reminders: next } : prev));
-      setSavedNotice(`Plan shuffled: EN ${next.en} • FR ${next.fr} • DE ${next.de}`);
-      setTimeout(() => setSavedNotice(''), 4000);
-    } catch {
-      setSavedNotice('Network error while shuffling plan.');
-    }
-  };
-
-  const handleTestNotification = async () => {
-    try {
-      const date = getLocalDateString();
-      const res = await fetch(`/api/reminders?date=${encodeURIComponent(date)}`);
-      if (!res.ok) {
-        setSavedNotice('Could not fetch reminder preview.');
-        return;
-      }
-      const data = await res.json();
-      const payload = data.payload as { title: string; body: string; url: string };
-      const sent = await sendNativeNotification(payload.title, payload.body, payload.url);
-      setSavedNotice(sent.ok ? `Sent: ${payload.body}` : (sent.reason ?? 'Could not send alert.'));
-      setTimeout(() => setSavedNotice(''), 4000);
-    } catch {
-      setSavedNotice('Network error while sending alert preview.');
-    }
-  };
-
   const logMap: Record<Language, DailyLogItem> = {
     en: { lang: 'en', seconds_practiced: 0, speaking_done: 0, clarity_done: 0, thought_done: 0, writing_done: 0 },
     fr: { lang: 'fr', seconds_practiced: 0, speaking_done: 0, clarity_done: 0, thought_done: 0, writing_done: 0 },
@@ -410,18 +318,6 @@ export default function StudioHomePage() {
       active: dayDone,
     };
   });
-
-  const updateVoicePref = (
-    code: Language,
-    patch: Partial<{ voiceURI: string; rate: number; pitch: number }>
-  ) => {
-    const next: VoicePrefsMap = {
-      ...voicePrefs,
-      [code]: { ...voicePrefs[code], ...patch },
-    };
-    setVoicePrefs(next);
-    saveVoicePrefs(next);
-  };
 
   const formatClock = (sec: number) => {
     const m = String(Math.floor(sec / 60)).padStart(2, '0');
@@ -663,39 +559,6 @@ export default function StudioHomePage() {
           greetings={VOICE_GREETINGS}
           labels={t.home.checklist}
           onToggleChecklist={toggleChecklist}
-        />
-      </section>
-
-      {/* Quiet Reminder Schedule & Voice Options */}
-      <section className="grid gap-8 border-t border-[var(--border-subtle)] pt-8 lg:grid-cols-2">
-        <RemindersCard
-          reminders={state?.reminders ?? null}
-          languages={learningLanguages}
-          title={t.home.reminders}
-          subtitle={t.home.remindersSub}
-          savedNotice={savedNotice}
-          alertsOnLabel={t.home.alertsOn}
-          enableAlertsLabel={t.home.enableAlerts}
-          onShuffle={handleShuffleReminders}
-          onPreview={handleTestNotification}
-          onToggleAlerts={enableBrowserNotifications}
-          onSaveReminders={saveReminders}
-          onGoalChange={(val) => {
-            if (!state) return;
-            setTargetMinutes(val);
-            saveReminders({ ...state.reminders, dailyTargetMinutes: val });
-          }}
-        />
-
-        <VoiceSettingsPanel
-          mounted={mounted}
-          voicesTick={voicesTick}
-          voicePrefs={voicePrefs}
-          languages={learningLanguages}
-          greetings={VOICE_GREETINGS}
-          title={t.home.voiceOptions}
-          subtitle={t.home.voiceSub}
-          onUpdatePref={updateVoicePref}
         />
       </section>
     </div>

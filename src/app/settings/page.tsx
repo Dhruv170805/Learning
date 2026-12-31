@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import { LogOut } from 'lucide-react';
 import { SmartPlanCard } from '@/components/SmartPlanCard';
 import { ProfileSettingsForm } from '@/components/ProfileSettingsForm';
+import { SettingsAudioReminders } from '@/components/SettingsAudioReminders';
 
 export default function SettingsPage() {
   const router = useRouter();
@@ -27,6 +28,8 @@ export default function SettingsPage() {
       </section>
 
       <SmartPlanCard defaultOpen />
+
+      <SettingsAudioReminders />
 
       <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6 shadow-[var(--shadow-surface)] backdrop-blur-xl">
         <ProfileSettingsForm />
