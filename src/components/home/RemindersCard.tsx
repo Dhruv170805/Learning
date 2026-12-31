@@ -1,7 +1,7 @@
 'use client';
 
-import React from 'react';
-import { Shuffle, Smartphone } from 'lucide-react';
+import React, { useEffect, useState } from 'react';
+import { Shuffle, Smartphone, X } from 'lucide-react';
 import { LANGUAGES } from '@/lib/languages';
 import { TimePicker } from '@/components/ui/TimePicker';
 import { NumberStepper } from '@/components/ui/NumberStepper';
@@ -34,6 +34,34 @@ export function RemindersCard({
   onSaveReminders: (next: RemindersConfig) => void;
   onGoalChange: (val: number) => void;
 }) {
+  const [showPwaTip, setShowPwaTip] = useState(false);
+  const [isIos, setIsIos] = useState(false);
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const dismissed = localStorage.getItem('cadence-pwa-tip-dismissed') === '1';
+    const isStandalone =
+      window.matchMedia('(display-mode: standalone)').matches ||
+      (navigator as unknown as { standalone?: boolean }).standalone === true;
+    if (dismissed || isStandalone) return;
+
+    const ua = navigator.userAgent.toLowerCase();
+    const ios = /iphone|ipad|ipod/.test(ua);
+    const android = /android/.test(ua);
+    if (!ios && !android) return;
+
+    const t = setTimeout(() => {
+      setIsIos(ios);
+      setShowPwaTip(true);
+    }, 0);
+    return () => clearTimeout(t);
+  }, []);
+
+  const dismissPwaTip = () => {
+    localStorage.setItem('cadence-pwa-tip-dismissed', '1');
+    setShowPwaTip(false);
+  };
+
   if (!reminders) {
     return (
       <div
@@ -104,13 +132,31 @@ export function RemindersCard({
         </div>
       </div>
 
-      <div className="flex items-start gap-2.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3.5 py-2.5 text-xs text-[var(--text-secondary)]">
-        <Smartphone className="mt-0.5 h-4 w-4 shrink-0 text-[var(--accent-primary)]" />
-        <span>
-          <strong className="font-medium text-[var(--text-primary)]">Phone App (PWA):</strong>{' '}
-          On iPhone, open in Safari → Share → <strong>Add to Home Screen</strong>. On Android, open in Chrome → Menu → <strong>Install app</strong> for full-screen mode &amp; native alerts.
-        </span>
-      </div>
+      {showPwaTip && (
+        <button
+          type="button"
+          onClick={dismissPwaTip}
+          aria-label="Dismiss phone install tip"
+          className="flex w-full items-start justify-between gap-2.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3.5 py-2.5 text-left text-xs text-[var(--text-secondary)] md:hidden"
+        >
+          <span className="flex items-start gap-2.5">
+            <Smartphone className="mt-0.5 h-4 w-4 shrink-0 text-[var(--accent-primary)]" />
+            <span>
+              <strong className="font-medium text-[var(--text-primary)]">Install App:</strong>{' '}
+              {isIos ? (
+                <>
+                  Tap Share → <strong>Add to Home Screen</strong> for full-screen &amp; alerts.
+                </>
+              ) : (
+                <>
+                  Tap Menu → <strong>Install app</strong> for full-screen &amp; alerts.
+                </>
+              )}
+            </span>
+          </span>
+          <X className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[var(--text-secondary)]" />
+        </button>
+      )}
     </div>
   );
 }
