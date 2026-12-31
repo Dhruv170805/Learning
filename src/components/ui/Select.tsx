@@ -86,7 +86,7 @@ export function Select({
         <ul
           role="listbox"
           aria-label={ariaLabel}
-          className={`absolute z-50 max-h-56 min-w-full overflow-y-auto rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)]/98 p-1 shadow-[var(--shadow-elevated)] backdrop-blur-2xl ${
+          className={`absolute z-50 max-h-56 min-w-full overflow-y-auto overscroll-contain touch-pan-y rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)]/98 p-1 shadow-[var(--shadow-elevated)] backdrop-blur-2xl ${
             placement.vertical === 'top' ? 'bottom-full mb-1.5' : 'top-full mt-1.5'
           } ${placement.horizontal === 'right' ? 'right-0' : 'left-0'}`}
         >

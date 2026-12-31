@@ -67,7 +67,7 @@ export function TimePicker({ value, onChange, ariaLabel = 'Select time' }: TimeP
           } ${placement.horizontal === 'right' ? 'right-0' : 'left-0'}`}
         >
           <div className="grid grid-cols-2 gap-1.5">
-            <div className="max-h-44 overflow-y-auto space-y-0.5 pr-0.5">
+            <div className="max-h-44 overflow-y-auto overscroll-contain touch-pan-y space-y-0.5 pr-0.5">
               {HOURS.map((h) => (
                 <button
                   key={h}
@@ -83,7 +83,7 @@ export function TimePicker({ value, onChange, ariaLabel = 'Select time' }: TimeP
                 </button>
               ))}
             </div>
-            <div className="max-h-44 overflow-y-auto space-y-0.5 pl-0.5 border-l border-[var(--border-subtle)]">
+            <div className="max-h-44 overflow-y-auto overscroll-contain touch-pan-y space-y-0.5 pl-0.5 border-l border-[var(--border-subtle)]">
               {MINUTES.map((m) => (
                 <button
                   key={m}
