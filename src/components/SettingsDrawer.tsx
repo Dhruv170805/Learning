@@ -6,6 +6,7 @@ import { X, LogOut, RefreshCw } from 'lucide-react';
 import { SmartPlanCard } from '@/components/SmartPlanCard';
 import { ProfileSettingsForm } from '@/components/ProfileSettingsForm';
 import { forceRefreshApp } from '@/components/UpdateBanner';
+import { DeleteAccountControl } from '@/components/DeleteAccountControl';
 import { SettingsAudioReminders } from '@/components/SettingsAudioReminders';
 
 export function SettingsDrawer({
@@ -93,6 +94,7 @@ export function SettingsDrawer({
               <LogOut className="h-4 w-4" />
               <span>Sign Out</span>
             </button>
+            <DeleteAccountControl onDeleted={onClose} />
           </div>
         </div>
       </aside>

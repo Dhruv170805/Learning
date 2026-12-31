@@ -6,6 +6,7 @@ import { LogOut, RefreshCw } from 'lucide-react';
 import { SmartPlanCard } from '@/components/SmartPlanCard';
 import { ProfileSettingsForm } from '@/components/ProfileSettingsForm';
 import { forceRefreshApp } from '@/components/UpdateBanner';
+import { DeleteAccountControl } from '@/components/DeleteAccountControl';
 import { SettingsAudioReminders } from '@/components/SettingsAudioReminders';
 
 export default function SettingsPage() {
@@ -61,6 +62,16 @@ export default function SettingsPage() {
             <span>Sign Out</span>
           </button>
         </div>
+      </section>
+
+      <section className="rounded-2xl border border-rose-500/25 bg-[var(--bg-surface)] p-6 shadow-[var(--shadow-surface)] space-y-3">
+        <div className="space-y-0.5">
+          <h2 className="text-sm font-semibold text-rose-600 dark:text-rose-400">Danger Zone</h2>
+          <p className="text-xs text-[var(--text-secondary)]">
+            Permanently remove your study data and sign out of this device.
+          </p>
+        </div>
+        <DeleteAccountControl />
       </section>
     </div>
   );
