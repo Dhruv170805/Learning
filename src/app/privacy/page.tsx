@@ -62,12 +62,12 @@ export default function PrivacyPolicyPage() {
         <section className="space-y-2">
           <h2 className="text-base font-semibold text-[var(--text-primary)]">5. Your Controls</h2>
           <p>
-            You can export a complete JSON backup of your data anytime from{' '}
+            You can update your profile and learning languages anytime in{' '}
             <Link href="/settings" className="font-medium text-[var(--accent-primary)] hover:underline">
               Settings
-            </Link>{' '}
-            or the footer backup link. To request permanent account deletion, remove your user
-            from Supabase Authentication or contact the studio administrator.
+            </Link>
+            . To request a copy of your data or permanent account deletion, contact the studio
+            administrator.
           </p>
         </section>
       </div>
