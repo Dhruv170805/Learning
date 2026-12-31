@@ -63,7 +63,7 @@ export function SettingsDrawer({
         </div>
 
         <div className="flex-1 overflow-y-auto px-6 py-6 pb-[max(1.5rem,env(safe-area-inset-bottom))] space-y-6">
-          <SmartPlanCard defaultOpen />
+          <SmartPlanCard defaultOpen compact />
 
           <div className="border-t border-[var(--border-subtle)] pt-6 space-y-4">
             <h3 className="text-sm font-semibold">Profile &amp; Languages</h3>

@@ -34,9 +34,11 @@ const TIME_OPTIONS = [15, 30, 45, 60];
 export function SmartPlanCard({
   onPlanUpdated,
   defaultOpen = false,
+  compact = false,
 }: {
   onPlanUpdated?: (perLangMinutes: number) => void;
   defaultOpen?: boolean;
+  compact?: boolean;
 }) {
   const [plan, setPlan] = useState<SmartPlan | null>(null);
   const [cadence, setCadence] = useState<'daily' | 'weekly'>('daily');
@@ -128,12 +130,12 @@ export function SmartPlanCard({
       </summary>
 
       <div className="mt-6 space-y-5 border-t border-[var(--border-subtle)] pt-5">
-        <div className="grid gap-3 sm:grid-cols-3">
+        <div className={`grid gap-3 ${compact ? 'grid-cols-1' : 'sm:grid-cols-3'}`}>
           {plan.blocks.map((b) => (
             <div key={b.lang} className="rounded-xl bg-[var(--bg-elevated)] p-3.5 space-y-1">
-              <div className="flex items-center justify-between text-xs font-semibold">
-                <span>{b.name}</span>
-                <span className="tabular-nums text-[var(--text-secondary)]">{b.scheduledTime}</span>
+              <div className="flex items-center justify-between gap-3 text-xs font-semibold">
+                <span className="truncate">{b.name}</span>
+                <span className="shrink-0 tabular-nums text-[var(--text-secondary)]">{b.scheduledTime}</span>
               </div>
               <div className="text-xs text-[var(--text-secondary)] tabular-nums">
                 {b.completedMinutes} / {b.targetMinutes} min • Next: {b.nextSkill}
@@ -142,7 +144,7 @@ export function SmartPlanCard({
           ))}
         </div>
 
-        <div className="grid gap-4 sm:grid-cols-3">
+        <div className={`grid gap-4 ${compact ? 'grid-cols-1' : 'sm:grid-cols-3'}`}>
           <div className="flex flex-col gap-2 text-xs text-[var(--text-secondary)]">
             <span>Schedule Cadence</span>
             <div className="grid grid-cols-2 gap-1.5">
@@ -151,7 +153,7 @@ export function SmartPlanCard({
                   key={opt}
                   type="button"
                   onClick={() => setCadence(opt)}
-                  className={`min-h-[38px] rounded-xl border text-xs font-medium transition-colors ${
+                  className={`min-h-[38px] whitespace-nowrap rounded-xl border px-2 text-xs font-medium transition-colors ${
                     cadence === opt
                       ? 'border-[var(--accent-primary)] bg-[var(--accent-primary-soft)] text-[var(--accent-primary)]'
                       : 'border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-secondary)]'
@@ -171,7 +173,7 @@ export function SmartPlanCard({
                   key={m}
                   type="button"
                   onClick={() => setTotalMinutes(m)}
-                  className={`min-h-[38px] rounded-xl border text-xs font-medium tabular-nums transition-colors ${
+                  className={`min-h-[38px] whitespace-nowrap rounded-xl border px-1 text-xs font-medium tabular-nums transition-colors ${
                     totalMinutes === m
                       ? 'border-[var(--accent-primary)] bg-[var(--accent-primary-soft)] text-[var(--accent-primary)]'
                       : 'border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-secondary)]'
@@ -191,7 +193,7 @@ export function SmartPlanCard({
                   key={w}
                   type="button"
                   onClick={() => setWindowPref(w)}
-                  className={`min-h-[38px] rounded-xl border text-xs font-medium capitalize transition-colors ${
+                  className={`min-h-[38px] whitespace-nowrap rounded-xl border px-2 text-xs font-medium capitalize transition-colors ${
                     windowPref === w
                       ? 'border-[var(--accent-primary)] bg-[var(--accent-primary-soft)] text-[var(--accent-primary)]'
                       : 'border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-secondary)]'

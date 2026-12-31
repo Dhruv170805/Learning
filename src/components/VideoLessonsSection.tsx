@@ -32,6 +32,8 @@ const CHANNEL_OPTIONS: Record<Language, Array<{ id: string; label: string }>> = 
   ],
 };
 
+const VIDEO_CACHE = new Map<string, { videos: VideoItem[]; offline: boolean }>();
+
 export function VideoLessonsSection({
   lang,
   standalone = false,
@@ -58,6 +60,17 @@ export function VideoLessonsSection({
   }, [lang]);
 
   useEffect(() => {
+    const cacheKey = `${lang}:${channelId}`;
+    const cached = VIDEO_CACHE.get(cacheKey);
+    if (cached) {
+      const t = setTimeout(() => {
+        setVideos(cached.videos);
+        setOffline(cached.offline);
+        setLoading(false);
+      }, 0);
+      return () => clearTimeout(t);
+    }
+
     let cancelled = false;
     const t = setTimeout(() => setLoading(true), 0);
     fetch(`/api/videos?lang=${lang}&channel=${encodeURIComponent(channelId)}`)
@@ -69,8 +82,13 @@ export function VideoLessonsSection({
           setVideos([]);
           return;
         }
-        setOffline(Boolean(data.offline));
-        setVideos(data.videos ?? []);
+        const nextVideos = data.videos ?? [];
+        const nextOffline = Boolean(data.offline);
+        if (!nextOffline && nextVideos.length > 0) {
+          VIDEO_CACHE.set(cacheKey, { videos: nextVideos, offline: false });
+        }
+        setOffline(nextOffline);
+        setVideos(nextVideos);
       })
       .catch(() => {
         if (!cancelled) {

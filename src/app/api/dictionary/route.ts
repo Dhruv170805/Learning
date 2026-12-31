@@ -22,7 +22,9 @@ export async function GET(request: Request) {
     if (!parsed.success) return jsonValidationError(parsed.error);
 
     const result = await lookupWordLive(parsed.data.word, parsed.data.lang);
-    return jsonOk(result);
+    return jsonOk(result, 200, {
+      'Cache-Control': 'private, max-age=3600, stale-while-revalidate=86400',
+    });
   } catch (err) {
     return jsonServerError(err, 'Dictionary lookup failed');
   }

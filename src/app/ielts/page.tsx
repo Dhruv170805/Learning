@@ -259,6 +259,29 @@ export default function IeltsStudioPage() {
         </div>
       </section>
 
+      {/* Official Public IELTS Format Reference (Timing & Structure) */}
+      <section
+        aria-label="Official IELTS exam format"
+        className="grid grid-cols-2 gap-3 sm:grid-cols-4"
+      >
+        {[
+          { skill: 'Listening', meta: '30 min • 4 parts • 40 Qs' },
+          { skill: 'Reading', meta: '60 min • 3 passages • 40 Qs' },
+          { skill: 'Writing', meta: '60 min • T1 ≥150w • T2 ≥250w' },
+          { skill: 'Speaking', meta: '11–14 min • 3 parts' },
+        ].map((item) => (
+          <div
+            key={item.skill}
+            className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-4 py-3"
+          >
+            <div className="text-xs font-semibold text-[var(--accent-primary)]">{item.skill}</div>
+            <div className="mt-0.5 text-[11px] text-[var(--text-secondary)] tabular-nums">
+              {item.meta}
+            </div>
+          </div>
+        ))}
+      </section>
+
       {tab === 'reading' ? (
         <IeltsQuizPanel key="reading" mode="reading" tests={IELTS_READING_TESTS} />
       ) : tab === 'listening' ? (

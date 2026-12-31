@@ -37,7 +37,9 @@ export async function GET(request: Request) {
     if (!parsed.success) return jsonValidationError(parsed.error);
 
     const data = await fetchLiveNews(parsed.data.lang, parsed.data.source);
-    return jsonOk(data);
+    return jsonOk(data, 200, {
+      'Cache-Control': 'private, max-age=300, stale-while-revalidate=600',
+    });
   } catch (err) {
     return jsonServerError(err, 'Failed to fetch live news');
   }

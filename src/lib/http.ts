@@ -1,8 +1,12 @@
 import { NextResponse } from 'next/server';
 import type { ZodError } from 'zod';
 
-export function jsonOk<T>(data: T, status: number = 200): NextResponse {
-  return NextResponse.json(data, { status });
+export function jsonOk<T>(
+  data: T,
+  status: number = 200,
+  headers?: Record<string, string>
+): NextResponse {
+  return NextResponse.json(data, { status, headers });
 }
 
 export function jsonUnauthorized(): NextResponse {

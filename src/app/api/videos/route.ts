@@ -34,7 +34,9 @@ export async function GET(request: Request) {
       parsedLang.data,
       parsedChannel.data as VideoChannelId | undefined
     );
-    return jsonOk(result);
+    return jsonOk(result, 200, {
+      'Cache-Control': 'private, max-age=900, stale-while-revalidate=1800',
+    });
   } catch (err) {
     return jsonServerError(err, 'Failed to fetch YouTube lessons');
   }
