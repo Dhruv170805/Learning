@@ -8,6 +8,7 @@ import { ProfileSettingsForm } from '@/components/ProfileSettingsForm';
 import { forceRefreshApp } from '@/components/UpdateBanner';
 import { DeleteAccountControl } from '@/components/DeleteAccountControl';
 import { SettingsAudioReminders } from '@/components/SettingsAudioReminders';
+import { InterfaceLanguageControl } from '@/components/InterfaceLanguageControl';
 
 export function SettingsDrawer({
   open,
@@ -75,6 +76,10 @@ export function SettingsDrawer({
           <div className="border-t border-[var(--border-subtle)] pt-6 space-y-4">
             <h3 className="text-sm font-semibold">Profile &amp; Languages</h3>
             <ProfileSettingsForm compact onEmailLoaded={setEmail} />
+          </div>
+
+          <div className="border-t border-[var(--border-subtle)] pt-6">
+            <InterfaceLanguageControl compact />
           </div>
 
           <div className="border-t border-[var(--border-subtle)] pt-6 space-y-2.5">

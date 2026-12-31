@@ -8,6 +8,7 @@ import { ProfileSettingsForm } from '@/components/ProfileSettingsForm';
 import { forceRefreshApp } from '@/components/UpdateBanner';
 import { DeleteAccountControl } from '@/components/DeleteAccountControl';
 import { SettingsAudioReminders } from '@/components/SettingsAudioReminders';
+import { InterfaceLanguageControl } from '@/components/InterfaceLanguageControl';
 
 export default function SettingsPage() {
   const router = useRouter();
@@ -36,6 +37,10 @@ export default function SettingsPage() {
       <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6 shadow-[var(--shadow-surface)] backdrop-blur-xl">
         <ProfileSettingsForm />
       </div>
+
+      <section className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6 shadow-[var(--shadow-surface)]">
+        <InterfaceLanguageControl />
+      </section>
 
       <section className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6 shadow-[var(--shadow-surface)]">
         <div className="space-y-0.5">

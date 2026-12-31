@@ -54,7 +54,7 @@ function ShellInner({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const router = useRouter();
   const isAuthPage = PUBLIC_CHROME_PATHS.includes(pathname);
-  const { uiLang, setUiLang, t } = useUiLang();
+  const { t } = useUiLang();
   const [themeMode, setThemeMode] = useState<'light' | 'dark' | 'system'>('system');
   const [dueBanner, setDueBanner] = useState<{ lang: Language; body: string } | null>(null);
   const [settingsOpen, setSettingsOpen] = useState(false);
@@ -243,27 +243,6 @@ function ShellInner({ children }: { children: React.ReactNode }) {
             />
 
             <div className="flex shrink-0 items-center gap-1 sm:gap-2">
-              <div
-                role="group"
-                aria-label="Interface language"
-                className="hidden sm:inline-flex shrink-0 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-0.5 text-[11px] font-semibold"
-              >
-                {(['en', 'fr', 'de'] as Language[]).map((code) => (
-                  <button
-                    key={code}
-                    type="button"
-                    onClick={() => setUiLang(code)}
-                    className={`rounded-md px-2 py-1 uppercase transition-colors ${
-                      uiLang === code
-                        ? 'bg-[var(--accent-primary)] text-[var(--accent-contrast)]'
-                        : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
-                    }`}
-                  >
-                    {code}
-                  </button>
-                ))}
-              </div>
-
               <Link
                 href="/awards"
                 aria-label="Milestones and certificates"
