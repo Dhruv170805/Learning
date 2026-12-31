@@ -219,11 +219,17 @@ export function VideoLessonsSection({
 
       {loading ? (
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {[1, 2, 3].map((n) => (
+          {[1, 2, 3, 4, 5, 6].map((n) => (
             <div
               key={n}
-              className="h-52 animate-pulse rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)]"
-            />
+              className="overflow-hidden rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)]"
+            >
+              <div className="aspect-video w-full animate-pulse bg-[var(--bg-elevated)]" />
+              <div className="space-y-2 p-4">
+                <div className="h-4 w-5/6 animate-pulse rounded bg-[var(--bg-elevated)]" />
+                <div className="h-3 w-1/2 animate-pulse rounded bg-[var(--bg-elevated)]" />
+              </div>
+            </div>
           ))}
         </div>
       ) : offline || videos.length === 0 ? (

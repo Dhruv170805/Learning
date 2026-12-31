@@ -7,6 +7,7 @@ import {
   RefreshCw,
   Volume2,
   CheckCircle2,
+  ExternalLink,
 } from 'lucide-react';
 import {
   countFillerWords,
@@ -447,6 +448,51 @@ export default function IeltsStudioPage() {
       ) : (
         <IeltsWritingPanel />
       )}
+
+      {/* Official Free IELTS Sample & Preparation Resources */}
+      <section className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6 shadow-[var(--shadow-surface)] space-y-4">
+        <div>
+          <h2 className="text-sm font-semibold text-[var(--text-primary)]">
+            Official Free IELTS Practice Resources
+          </h2>
+          <p className="mt-1 text-xs text-[var(--text-secondary)]">
+            All built-in prompts above are original practice aids. For real official sample papers and band descriptors, practice directly at the official sources:
+          </p>
+        </div>
+        <div className="grid gap-2.5 sm:grid-cols-3">
+          {[
+            {
+              label: 'IELTS.org Official Samples',
+              href: 'https://ielts.org/take-a-test/preparation-resources/sample-test-questions',
+              sub: 'Listening, Reading, Writing & Speaking',
+            },
+            {
+              label: 'British Council Free Prep',
+              href: 'https://takeielts.britishcouncil.org/take-ielts/prepare/free-ielts-english-practice-tests',
+              sub: 'Timed official practice tests',
+            },
+            {
+              label: 'IDP IELTS Preparation',
+              href: 'https://ielts.idp.com/prepare',
+              sub: 'Official tips & assessment criteria',
+            },
+          ].map((item) => (
+            <a
+              key={item.href}
+              href={item.href}
+              target="_blank"
+              rel="noreferrer"
+              className="flex flex-col justify-between gap-1 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-3.5 transition-colors hover:border-[var(--accent-primary)]/50"
+            >
+              <span className="inline-flex items-center justify-between gap-2 text-xs font-semibold text-[var(--text-primary)]">
+                <span>{item.label}</span>
+                <ExternalLink className="h-3.5 w-3.5 shrink-0 text-[var(--accent-primary)]" />
+              </span>
+              <span className="text-[11px] text-[var(--text-secondary)]">{item.sub}</span>
+            </a>
+          ))}
+        </div>
+      </section>
     </div>
   );
 }

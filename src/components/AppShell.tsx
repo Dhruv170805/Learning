@@ -203,8 +203,8 @@ function ShellInner({ children }: { children: React.ReactNode }) {
       <div className="studio-backdrop" aria-hidden="true" />
 
       <div className="relative z-10 flex min-h-screen flex-col">
-        <header className="print:hidden sticky top-0 z-30 border-b border-[var(--border-subtle)] bg-[var(--bg-surface)] backdrop-blur-xl pt-[env(safe-area-inset-top)]">
-          <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 py-3 pl-[max(1rem,env(safe-area-inset-left))] pr-[max(1rem,env(safe-area-inset-right))] sm:px-8">
+        <header className="print:hidden sticky top-0 z-30 border-b border-[var(--border-subtle)] bg-[var(--bg-surface)]/95 backdrop-blur-xl pt-[env(safe-area-inset-top)]">
+          <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 py-3 pl-[max(1rem,env(safe-area-inset-left))] pr-[max(1rem,env(safe-area-inset-right))] sm:gap-4 sm:px-8">
             <Link
               href="/"
               className="flex shrink-0 items-center gap-2.5 text-[var(--text-primary)] whitespace-nowrap"
@@ -316,7 +316,7 @@ function ShellInner({ children }: { children: React.ReactNode }) {
           </div>
         )}
 
-        <main className="mx-auto w-full max-w-6xl min-h-[calc(100dvh-9rem)] flex-1 pt-6 pb-[calc(5.5rem+env(safe-area-inset-bottom))] pl-[max(1rem,env(safe-area-inset-left))] pr-[max(1rem,env(safe-area-inset-right))] sm:px-8 sm:py-8 print:max-w-none print:min-h-0 print:p-8 print:m-0">
+        <main className="mx-auto w-full max-w-6xl min-h-[calc(100dvh-10rem)] flex-1 pt-6 pb-8 pl-[max(1rem,env(safe-area-inset-left))] pr-[max(1rem,env(safe-area-inset-right))] sm:px-8 sm:py-8 print:max-w-none print:min-h-0 print:p-8 print:m-0">
           <div
             key={pathname}
             className={slideDir === 'right' ? 'cadence-slide-right' : 'cadence-slide-left'}
@@ -325,8 +325,8 @@ function ShellInner({ children }: { children: React.ReactNode }) {
           </div>
         </main>
 
-        <footer className="print:hidden hidden sm:block border-t border-[var(--border-subtle)] bg-[var(--bg-surface)]/80 backdrop-blur-md">
-          <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-8 py-6 text-xs text-[var(--text-secondary)]">
+        <footer className="print:hidden border-t border-[var(--border-subtle)] bg-[var(--bg-surface)]/80 backdrop-blur-md">
+          <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-x-4 gap-y-3 pt-5 pb-[calc(6rem+env(safe-area-inset-bottom))] pl-[max(1rem,env(safe-area-inset-left))] pr-[max(1rem,env(safe-area-inset-right))] text-xs text-[var(--text-secondary)] sm:px-8 sm:py-6">
             <div className="flex items-center gap-2.5">
               <BrandLogo size={32} />
               <span>

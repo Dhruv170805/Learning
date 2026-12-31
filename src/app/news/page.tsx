@@ -305,12 +305,17 @@ export default function LiveNewsPage() {
       )}
 
       {loading ? (
-        <div className="space-y-4">
-          {[1, 2, 3].map((n) => (
-            <div
-              key={n}
-              className="h-28 animate-pulse rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)]"
-            />
+        <div className="divide-y divide-[var(--border-subtle)] rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-6 shadow-[var(--shadow-surface)]">
+          {[1, 2, 3, 4, 5].map((n) => (
+            <div key={n} className="space-y-3 py-6">
+              <div className="h-5 w-4/5 animate-pulse rounded bg-[var(--bg-elevated)]" />
+              <div className="h-3.5 w-full animate-pulse rounded bg-[var(--bg-elevated)]" />
+              <div className="h-3.5 w-2/3 animate-pulse rounded bg-[var(--bg-elevated)]" />
+              <div className="flex items-center justify-between pt-1">
+                <div className="h-3 w-28 animate-pulse rounded bg-[var(--bg-elevated)]" />
+                <div className="h-6 w-36 animate-pulse rounded-lg bg-[var(--bg-elevated)]" />
+              </div>
+            </div>
           ))}
         </div>
       ) : offline || articles.length === 0 ? (

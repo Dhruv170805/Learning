@@ -20,41 +20,43 @@ export function MobileNav({
 
   return (
     <>
-      <nav
-        aria-label="Mobile"
-        className="print:hidden fixed inset-x-0 bottom-0 z-40 grid grid-cols-5 md:hidden border-t border-[var(--border-subtle)] bg-[var(--bg-surface)]/95 backdrop-blur-xl pb-[env(safe-area-inset-bottom)]"
-      >
-        {primaryTabs.map((item) => {
-          const Icon = item.icon;
-          const active = pathname === item.href;
-          return (
-            <Link
-              key={item.href}
-              href={item.href}
-              className={`flex min-h-[56px] flex-col items-center justify-center gap-1 py-1.5 text-[10px] font-medium whitespace-nowrap ${
-                active
-                  ? 'text-[var(--accent-primary)]'
-                  : 'text-[var(--text-secondary)]'
-              }`}
-            >
-              <Icon className="h-4 w-4" />
-              <span>{item.label}</span>
-            </Link>
-          );
-        })}
-        <button
-          type="button"
-          onClick={() => setMoreOpen(true)}
-          className={`flex min-h-[56px] flex-col items-center justify-center gap-1 py-1.5 text-[10px] font-medium whitespace-nowrap ${
-            moreOpen || moreItems.some((i) => i.href === pathname)
-              ? 'text-[var(--accent-primary)]'
-              : 'text-[var(--text-secondary)]'
-          }`}
+      <div className="print:hidden pointer-events-none fixed inset-x-0 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-40 px-4 md:hidden">
+        <nav
+          aria-label="Mobile"
+          className="pointer-events-auto mx-auto grid max-w-md grid-cols-5 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)]/92 p-1 shadow-[var(--shadow-elevated)] backdrop-blur-2xl"
         >
-          <MoreHorizontal className="h-4 w-4" />
-          <span>More</span>
-        </button>
-      </nav>
+          {primaryTabs.map((item) => {
+            const Icon = item.icon;
+            const active = pathname === item.href;
+            return (
+              <Link
+                key={item.href}
+                href={item.href}
+                className={`flex min-h-[52px] flex-col items-center justify-center gap-0.5 rounded-xl py-1.5 text-[10px] font-medium whitespace-nowrap transition-colors ${
+                  active
+                    ? 'bg-[var(--accent-primary-soft)] text-[var(--accent-primary)]'
+                    : 'text-[var(--text-secondary)]'
+                }`}
+              >
+                <Icon className="h-4 w-4" />
+                <span>{item.label}</span>
+              </Link>
+            );
+          })}
+          <button
+            type="button"
+            onClick={() => setMoreOpen(true)}
+            className={`flex min-h-[52px] flex-col items-center justify-center gap-0.5 rounded-xl py-1.5 text-[10px] font-medium whitespace-nowrap transition-colors ${
+              moreOpen || moreItems.some((i) => i.href === pathname)
+                ? 'bg-[var(--accent-primary-soft)] text-[var(--accent-primary)]'
+                : 'text-[var(--text-secondary)]'
+            }`}
+          >
+            <MoreHorizontal className="h-4 w-4" />
+            <span>More</span>
+          </button>
+        </nav>
+      </div>
 
       {moreOpen && (
         <div
