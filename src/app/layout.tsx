@@ -60,7 +60,7 @@ export default function RootLayout({
       suppressHydrationWarning
       className={`${inter.variable} ${instrumentSerif.variable} ${jetbrainsMono.variable}`}
     >
-      <body className="min-h-screen antialiased selection:bg-teal-500/20">
+      <body className="min-h-[100dvh] antialiased selection:bg-teal-500/20">
         <AppShell>{children}</AppShell>
       </body>
     </html>

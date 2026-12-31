@@ -499,7 +499,7 @@ export default function StudioHomePage() {
             </div>
 
             <div className="flex flex-wrap items-center gap-6">
-              <output className="font-mono-num text-5xl font-medium tabular-nums tracking-tight">
+              <output className="font-mono-num text-4xl font-medium tabular-nums tracking-tight sm:text-5xl">
                 {formatClock(sessionSeconds)}
               </output>
               <div className="flex items-center gap-2">
@@ -536,7 +536,7 @@ export default function StudioHomePage() {
                 {last14Days.filter((d) => d.active).length} / 14 {t.home.days}
               </span>
             </div>
-            <div className="grid grid-cols-14 gap-1.5">
+            <div className="grid grid-cols-7 gap-1.5 sm:grid-cols-14">
               {last14Days.map((d) => (
                 <div
                   key={d.dateStr}

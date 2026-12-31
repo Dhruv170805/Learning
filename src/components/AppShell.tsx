@@ -214,7 +214,7 @@ function ShellInner({ children }: { children: React.ReactNode }) {
 
   if (isAuthPage) {
     return (
-      <div className="relative min-h-screen flex flex-col">
+      <div className="relative min-h-[100dvh] flex flex-col">
         <div className="studio-backdrop" aria-hidden="true" />
         <main className="relative z-10 flex-1">{children}</main>
       </div>
@@ -222,10 +222,10 @@ function ShellInner({ children }: { children: React.ReactNode }) {
   }
 
   return (
-    <div className="relative min-h-screen flex flex-col">
+    <div className="relative min-h-[100dvh] flex flex-col">
       <div className="studio-backdrop" aria-hidden="true" />
 
-      <div className="relative z-10 flex min-h-screen flex-col">
+      <div className="relative z-10 flex min-h-[100dvh] flex-col">
         <header className="print:hidden sticky top-0 z-30 border-b border-[var(--border-subtle)] bg-[var(--bg-surface)]/95 backdrop-blur-xl pt-[env(safe-area-inset-top)]">
           <div className="mx-auto flex max-w-6xl items-center justify-between gap-2 py-3 pl-[max(1rem,env(safe-area-inset-left))] pr-[max(1rem,env(safe-area-inset-right))] sm:gap-4 sm:px-8">
             <Link
