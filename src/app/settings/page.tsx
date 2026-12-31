@@ -30,13 +30,13 @@ export default function SettingsPage() {
         </p>
       </section>
 
-      <SmartPlanCard defaultOpen />
-
-      <SettingsAudioReminders />
-
       <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6 shadow-[var(--shadow-surface)] backdrop-blur-xl">
         <ProfileSettingsForm />
       </div>
+
+      <SmartPlanCard defaultOpen />
+
+      <SettingsAudioReminders />
 
       <section className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6 shadow-[var(--shadow-surface)]">
         <InterfaceLanguageControl />
