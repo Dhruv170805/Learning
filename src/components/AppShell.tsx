@@ -63,21 +63,30 @@ function ShellInner({ children }: { children: React.ReactNode }) {
   const prevIndexRef = React.useRef<number>(NAV_ORDER.indexOf(pathname));
   const lastCheckedMinuteRef = React.useRef<string>('');
 
-  const navItems = [
+  const desktopPrimary = [
     { href: '/', label: t.nav.today, icon: LayoutDashboard },
     { href: '/learn', label: t.nav.learn, icon: BookOpen },
-    { href: '/news', label: t.nav.news, icon: Newspaper },
     { href: '/speak', label: t.nav.speak, icon: Mic },
     { href: '/think', label: t.nav.think, icon: Brain },
     { href: '/write', label: t.nav.write, icon: PenLine },
+    { href: '/ielts', label: t.nav.ielts, icon: GraduationCap },
+  ] as const;
+
+  const mobilePrimary = [
+    { href: '/', label: t.nav.today, icon: LayoutDashboard },
+    { href: '/learn', label: t.nav.learn, icon: BookOpen },
+    { href: '/speak', label: t.nav.speak, icon: Mic },
+    { href: '/write', label: t.nav.write, icon: PenLine },
+  ] as const;
+
+  const mobileMore = [
     { href: '/watch', label: t.nav.watch, icon: Tv },
+    { href: '/news', label: t.nav.news, icon: Newspaper },
+    { href: '/think', label: t.nav.think, icon: Brain },
     { href: '/bridge', label: t.nav.bridge, icon: GitCompareArrows },
     { href: '/ielts', label: t.nav.ielts, icon: GraduationCap },
     { href: '/awards', label: t.nav.awards, icon: Award },
   ] as const;
-
-  const mobilePrimary = [navItems[0], navItems[1], navItems[3], navItems[6]];
-  const mobileMore = [navItems[2], navItems[4], navItems[5], navItems[7], navItems[8], navItems[9]];
 
   useEffect(() => {
     const sync = () => setIsOffline(!navigator.onLine);
@@ -215,8 +224,8 @@ function ShellInner({ children }: { children: React.ReactNode }) {
 
             <DesktopNav
               pathname={pathname}
-              primaryItems={navItems.slice(0, 6)}
-              secondaryItems={navItems.slice(6)}
+              primaryItems={desktopPrimary}
+              secondaryItems={[]}
             />
 
             <div className="flex shrink-0 items-center gap-1 sm:gap-2">
@@ -244,6 +253,18 @@ function ShellInner({ children }: { children: React.ReactNode }) {
               <span className="hidden sm:inline shrink-0 whitespace-nowrap text-xs font-medium text-[var(--text-secondary)] tabular-nums">
                 {timeDisplay}
               </span>
+              <Link
+                href="/awards"
+                aria-label="Milestones and certificates"
+                title="Awards"
+                className={`hidden sm:flex h-9 w-9 items-center justify-center rounded-lg hover:bg-[var(--bg-elevated)] hover:text-[var(--text-primary)] ${
+                  pathname === '/awards'
+                    ? 'bg-[var(--accent-primary-soft)] text-[var(--accent-primary)]'
+                    : 'text-[var(--text-secondary)]'
+                }`}
+              >
+                <Award className="h-4 w-4" />
+              </Link>
               <button
                 type="button"
                 onClick={toggleTheme}

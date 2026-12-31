@@ -4,6 +4,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { Volume2, CheckCircle2, Languages } from 'lucide-react';
 import { LANGUAGES } from '@/lib/languages';
 import { speakText } from '@/lib/speech';
+import { SectionTabs } from '@/components/SectionTabs';
 import type { Language } from '@/lib/schemas';
 
 interface BridgeRow {
@@ -107,6 +108,14 @@ export default function TrilingualBridgePage() {
 
   return (
     <div className="space-y-8">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <SectionTabs
+          items={[
+            { href: '/think', label: 'Cards' },
+            { href: '/bridge', label: 'Bridge' },
+          ]}
+        />
+      </div>
       <section className="flex flex-col gap-4 border-b border-[var(--border-subtle)] pb-6 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <h1 className="font-editorial text-4xl font-normal leading-[1.1] tracking-[-0.01em]">Trilingual Bridge</h1>

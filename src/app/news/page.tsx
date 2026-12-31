@@ -14,6 +14,7 @@ import { normalizeToken } from '@/lib/dictionary';
 import { getLocalDateString, LANGUAGES } from '@/lib/languages';
 import { useLearningLanguages } from '@/lib/learningLanguages';
 import { speakText } from '@/lib/speech';
+import { SectionTabs } from '@/components/SectionTabs';
 import type { Gender, Language } from '@/lib/schemas';
 
 interface NewsArticle {
@@ -196,6 +197,15 @@ export default function LiveNewsPage() {
 
   return (
     <div className="space-y-8">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <SectionTabs
+          items={[
+            { href: '/learn', label: 'Lessons' },
+            { href: '/watch', label: 'Watch' },
+            { href: '/news', label: 'Read' },
+          ]}
+        />
+      </div>
       <section className="flex flex-col gap-4 border-b border-[var(--border-subtle)] pb-6 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <h1 className="font-editorial text-4xl font-normal leading-[1.1] tracking-[-0.01em]">Daily Reading</h1>

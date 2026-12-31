@@ -9,6 +9,7 @@ import { useLearningLanguages } from '@/lib/learningLanguages';
 import { pickSweetFemaleVoice, getVoicePrefs, speakText, stopSpeaking } from '@/lib/speech';
 import { WordInspectorPanel, type InspectedWord } from '@/components/WordInspectorPanel';
 import { VideoLessonsSection } from '@/components/VideoLessonsSection';
+import { SectionTabs } from '@/components/SectionTabs';
 import type { Language } from '@/lib/schemas';
 
 const LEVELS: CefrLevel[] = ['A1', 'A2', 'B1', 'B2', 'C1'];
@@ -194,6 +195,15 @@ export default function LearnCurriculumPage() {
 
   return (
     <div className="space-y-8">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <SectionTabs
+          items={[
+            { href: '/learn', label: 'Lessons' },
+            { href: '/watch', label: 'Watch' },
+            { href: '/news', label: 'Read' },
+          ]}
+        />
+      </div>
       <section className="flex flex-col gap-4 border-b border-[var(--border-subtle)] pb-6 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <h1 className="font-editorial text-4xl font-normal leading-[1.1] tracking-[-0.01em]">Guided Lessons</h1>

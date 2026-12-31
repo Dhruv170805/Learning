@@ -7,6 +7,7 @@ import { useLearningLanguages } from '@/lib/learningLanguages';
 import { INNER_NARRATION_PROMPTS } from '@/lib/seed';
 import { speakText } from '@/lib/speech';
 import { Select } from '@/components/ui/Select';
+import { SectionTabs } from '@/components/SectionTabs';
 import type { Gender, Language } from '@/lib/schemas';
 
 interface SrsCardRow {
@@ -112,6 +113,14 @@ export default function ThinkTrainerPage() {
 
   return (
     <div className="space-y-8">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <SectionTabs
+          items={[
+            { href: '/think', label: 'Cards' },
+            { href: '/bridge', label: 'Bridge' },
+          ]}
+        />
+      </div>
       <section className="flex flex-col gap-4 border-b border-[var(--border-subtle)] pb-6 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <h1 className="font-editorial text-4xl font-normal leading-[1.1] tracking-[-0.01em]">Thought Language</h1>
